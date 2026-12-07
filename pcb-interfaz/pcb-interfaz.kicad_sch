@@ -13460,7 +13460,7 @@
 	)
 	(symbol
 		(lib_id "Device:LED")
-		(at 325.12 101.6 90)
+		(at 325.12 101.6 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -13739,7 +13739,7 @@
 	)
 	(symbol
 		(lib_id "Device:LED")
-		(at 325.12 154.94 90)
+		(at 325.12 154.94 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -14469,7 +14469,7 @@
 	)
 	(symbol
 		(lib_id "Device:LED")
-		(at 325.12 48.26 90)
+		(at 325.12 48.26 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -15436,7 +15436,7 @@
 	)
 	(symbol
 		(lib_id "Device:LED")
-		(at 325.12 208.28 90)
+		(at 325.12 208.28 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -19515,7 +19515,7 @@
 	)
 	(symbol
 		(lib_id "Diode:1N4007")
-		(at 337.82 43.18 270)
+		(at 337.82 43.18 90)
 		(unit 1)
 		(in_bom yes)
 		(on_board yes)
@@ -19597,7 +19597,7 @@
 	)
 	(symbol
 		(lib_id "Diode:1N4007")
-		(at 337.82 96.52 270)
+		(at 337.82 96.52 90)
 		(unit 1)
 		(in_bom yes)
 		(on_board yes)
@@ -19679,7 +19679,7 @@
 	)
 	(symbol
 		(lib_id "Diode:1N4007")
-		(at 337.82 149.86 270)
+		(at 337.82 149.86 90)
 		(unit 1)
 		(in_bom yes)
 		(on_board yes)
@@ -19761,7 +19761,7 @@
 	)
 	(symbol
 		(lib_id "Diode:1N4007")
-		(at 337.82 203.2 270)
+		(at 337.82 203.2 90)
 		(unit 1)
 		(in_bom yes)
 		(on_board yes)
