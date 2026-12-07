@@ -1,0 +1,27 @@
+Referencia,Cantidad,Valor,Encapsulado_KiCad,Tecnologia,Estado_Componente,Estado_Footprint,Notas
+"C1, C2, C3, C6, C7, C9, C11, C12, C14",9,100nF,Capacitor_SMD:C_0805_2012Metric,SMD 0805,CONFIRMADO,CONFIRMADO,Desacoplo cerámico X7R
+"C4, C8, C13, C15",4,10uF,Capacitor_SMD:C_0805_2012Metric,SMD 0805,CONFIRMADO,CONFIRMADO,Desacoplo cerámico X5R/X7R
+C5,1,100uF_50V,Capacitor_THT:CP_Radial_D8.0mm_P3.50mm,THT Radial,PROVISIONAL,PROVISIONAL,Filtro entrada +24V_PROT (verificar diámetro/paso real)
+C10,1,22uF_TANT_PROV,Capacitor_THT:CP_Radial_D5.0mm_P2.00mm,THT Radial,PROVISIONAL,PROVISIONAL,Estabilidad AMS1117-3.3 (verificar ESR según datasheet)
+"C16, C17",2,470uF_16V_PROV,Capacitor_THT:CP_Radial_D8.0mm_P3.50mm,THT Radial,PROVISIONAL,PROVISIONAL,Desacoplo bulk rieles +6V_SERVO1 y +6V_SERVO2
+"D1, D2, D6, D8, D10, D12, D13",7,"LED (5V, 3V3, CH1-4, ACT)",LED_SMD:LED_0805_2012Metric,SMD 0805,CONFIRMADO,CONFIRMADO,Indicadores con resistencia única 330 Ω
+D3,1,SB560_POL_INV_PROV,Diode_THT:D_DO-201AD_P15.24mm_Horizontal,THT DO-201AD,PROVISIONAL,PROVISIONAL,Schottky 60V/5A polaridad inversa (verificar matrícula comprada)
+D4,1,TVS_PENDIENTE,Diode_THT:D_DO-15_P12.70mm_Horizontal,THT DO-15,PENDIENTE,PROVISIONAL,Seleccionar según fuente 24V real y Vin_max de bucks
+"D5, D7, D9, D11",4,1N4007,Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal,THT DO-41,CONFIRMADO,CONFIRMADO,Diodo flyback 1000V/1A para bobinas de relés
+F1,1,4A_LENTO,Fuse:Fuseholder_Cylinder-5x20mm_Stelvio-Kontek_PTF78_Horizontal_Open,THT 5x20mm,CONFIRMADO (valor),PROVISIONAL,Fusible lento 4 A (medir portafusible comprado)
+FB1,1,FERRITA_>=3A_PENDIENTE,Inductor_THT:L_Axial_L9.5mm_D4.0mm_P12.70mm_Horizontal_Fastron_SMCC,THT Axial,PENDIENTE,PROVISIONAL,Seleccionar ferrita >=3A DC con baja Rdc e impedancia @100MHz
+J1,1,PLC_IN_24V,TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-5_1x05_P5.00mm_Horizontal,THT KF301 5.00mm,CONFIRMADO (5 pos),PROVISIONAL,Verificar paso 5.00mm y caja KF301 comprada
+"J2, J3, J4",3,"SERVO_1, SERVO_2, SHARP",TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3_1x03_P5.00mm_Horizontal,THT KF301 5.00mm,CONFIRMADO (3 pos),PROVISIONAL,Verificar paso 5.00mm y caja KF301 comprada
+"J5, J6, J7, J8, J9, J10, J11, J12, J13, J14, J15",11,"24V, Bucks LM2596/XL4015, Relés CH1-4",TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal,THT KF301 5.00mm,PROVISIONAL,PROVISIONAL,Verificar paso 5.00mm y corriente admisible
+J16,1,I2C_VL53L0X_PROV,Connector_PinSocket_2.54mm:PinSocket_1x04_P2.54mm_Vertical,THT 2.54mm,PROVISIONAL (reserva),PROVISIONAL,Reserva I2C1 para sensor VL53L0X
+"J17, J18",2,"NUCLEO_CN7_2x19_PROV, NUCLEO_CN10_2x19_PROV",pcb_interfaz_prov:Socket_2x19_Morpho_P2.54mm_PROV,THT Socket 2x19,CONFIRMADO (Nucleo-F401RE),PROVISIONAL,Separación exacta CN7-CN10 PENDIENTE de medir con calibrador
+"K1, K2, K3, K4",4,SRD-05VDC-SL-C_PROV,Relay_THT:Relay_SPDT_SANYOU_SRD_Series_Form_C,THT Sugar Cube,PROVISIONAL,PROVISIONAL,Verificar corriente real bobina y pines COM/NO/NC
+"Q1, Q2, Q3, Q4",4,BC337,Package_TO_SOT_THT:TO-92_Inline,THT TO-92,CONFIRMADO,CONFIRMADO,Driver NPN para bobinas de relés
+"R1, R2, R3, R4",4,3.3k,Resistor_SMD:R_0805_2012Metric,SMD 0805,CONFIRMADO,CONFIRMADO,Limitadoras entradas 24V hacia PC817 (~6.9 mA)
+"R5, R6, R7, R8",4,10k,Resistor_SMD:R_0805_2012Metric,SMD 0805,CONFIRMADO,CONFIRMADO,Pull-ups colectores PC817 hacia +3V3
+"R9, R10, R12, R14, R16, R18, R19",7,330,Resistor_SMD:R_0805_2012Metric,SMD 0805,CONFIRMADO,CONFIRMADO,Resistencias únicas de LEDs
+"R11, R13, R15, R17",4,1k,Resistor_SMD:R_0805_2012Metric,SMD 0805,CONFIRMADO,CONFIRMADO,Resistencias de base para BC337
+"R20, R21",2,4.7k,Resistor_SMD:R_0805_2012Metric,SMD 0805,CONFIRMADO,CONFIRMADO,Pull-ups I2C1 (SCL y SDA a +3V3)
+"U2, U3, U4, U5",4,PC817,Package_DIP:DIP-4_W7.62mm,THT DIP-4,CONFIRMADO,CONFIRMADO,Optoacopladores entradas PLC 24V->3.3V
+U6,1,AMS1117-3.3,Package_TO_SOT_SMD:SOT-223-3_TabPin2,SMD SOT-223,PROPUESTA/CONFIRMADO,CONFIRMADO,Regulador LDO +3V3 lógica
+U7,1,ESP32-S3-DevKitC-1_PROV,pcb_interfaz_prov:ESP32-S3-DevKitC-1_2x22_Socket_PROV,THT Socket 2x22,PROVISIONAL,PROVISIONAL,Medir devkit real y asegurar zona libre bajo antena

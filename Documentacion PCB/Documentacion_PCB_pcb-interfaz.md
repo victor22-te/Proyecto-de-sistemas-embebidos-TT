@@ -9,252 +9,170 @@ aliases:
   - Documentación PCB pcb-interfaz
   - Proceso de Diseño PCB Interfaz STM32
 Proyecto: Prototipo de sistema didáctico de banda transportadora (IPN-UPIIH)
-Tarjeta: pcb-interfaz (Revisión 1.0)
+Tarjeta: pcb-interfaz (Revisión 1.0 — Cierre de Esquemático)
 Fecha: 2026-12-07
 ---
 
 # Documentación del Proceso de Diseño — PCB `pcb-interfaz`
 
-> [!info] Estado del diseño (7 de diciembre de 2026 — Revisión 1.0)
-> Este documento registra el diseño detallado y el proceso paso a paso de creación de la tarjeta de interfaz **`pcb-interfaz`** en **KiCad 10.0.8** mediante el servidor MCP **Konnect EDA**.
+> [!info] Estado del diseño (7 de diciembre de 2026 — Cierre de Esquemático, Bloques 1 a 8)
+> Este documento registra el diseño completo de cierre de esquemático de la tarjeta de interfaz **`pcb-interfaz`** en **KiCad 10.0.8** mediante el servidor MCP **Konnect EDA**.
 >
-> Siguiendo la especificación del [[../README|README de pcb-interfaz (Rev 1.0)]], cada elemento está clasificado como **CONFIRMADO**, **PROPUESTA** o **PENDIENTE**. En KiCad se han capturado únicamente los bloques con definiciones confirmadas; los bloques con hardware por confirmar se documentan aquí y quedan listos para su captura en cuanto se cierren los pendientes.
+> El esquemático está **cerrado a nivel lógico y de huella provisional** en hoja **A3** (`87` símbolos totales: `85` componentes físicos con footprint asignado + `2` directivas `PWR_FLAG`), con **0 errores en ERC** y **1 advertencia esperada y documentada (`SHARP_AI0`)**. **No se ha ejecutado layout de PCB ni generación de Gerbers**: todo componente o footprint marcado como **PROVISIONAL** o **PENDIENTE** requiere validación física con calibrador antes de pasar a PCB Editor.
 
 ---
 
-## 1. Descripción General y Alcance
+## 1. Alcance y Exclusiones
 
-### 1.1 Qué es `pcb-interfaz`
-Es la **tarjeta de interfaz de baja tensión (24 V DC / 6 V / 5 V / 3.3 V)** del sistema embebido del Trabajo Terminal *"Prototipo de sistema didáctico de banda transportadora para enseñanza y capacitación en automatización industrial mediante PLC"* (IPN-UPIIH). Su objetivo es eliminar el protoboard y los cables jumper sueltos integrando en una sola placa:
-
-- **STM32 Nucleo-F401RE** montado en socket hembra ST Morpho (reemplazable).
-- **ESP32-S3** en socket hembra como pasarela WiFi/MQTT de telemetría (antena libre).
-- **Entradas desde PLC** aisladas mediante 4 optoacopladores **PC817 DIP-4** (24 V → 3.3 V).
-- **Salidas hacia PLC** mediante etapa de **4 relés** armada en la propia PCB.
-- **Etapa de alimentación** de baja tensión (24 V DC → 5 V, 3.3 V y 6 V para servos).
-- **Borneras de campo** para conexiones seguras (sin headers sueltos).
-- **Indicación visual** mediante LEDs SMD con resistencia unificada de **330 Ω**.
-
-### 1.2 Qué NO es y cambio principal de la Revisión 1.0
-- **Hipótesis de motor AC:** El motorreductor de 0.5 HP se trata como motor AC mientras se confirma la placa física con el vendedor.
-- **Sin potencia AC ni driver BTS7960:** En esta PCB **no entra 110/220 V AC** y **se retira el módulo BTS7960/IBT-2** (puente H DC). El PLC controla el motor directamente desde el gabinete de potencia (contactores o variador de frecuencia VFD) con paro de emergencia por hardware.
-- **Sin visión en placa:** La cámara webcam va a la computadora, que clasifica color/QR y envía el resultado al STM32 por USB/serie; el STM32 traduce ese resultado al PLC vía relés.
+- **Qué integra `pcb-interfaz`:** Tarjeta de interfaz de baja tensión (`24 V DC / 6 V / 5 V / 3.3 V`) que aloja la **STM32 Nucleo-F401RE** en dos sockets hembra `2×19` (`J17` `CN7` y `J18` `CN10`), pasarela **ESP32-S3-DevKitC-1** provisional en socket hembra `2×22` (`U7`) con antena libre, 4 entradas aisladas del PLC con **PC817 DIP-4**, 4 salidas por relé con **BC337 + 1N4007**, alimentación protegida (LM2596 + AMS1117-3.3 + 2× XL4015 de 5 A por borneras), reserva **I2C1** (`J16` + pull-ups `4.7 kΩ`) para `VL53L0X`, sensor **Sharp GP2Y0A21YK0F**, borneras **KF301 paso `5.00 mm`** provisionales e indicadores LED con resistencia única de `330 Ω`.
+- **Qué queda fuera:** El motorreductor (hipótesis AC) y su gabinete de potencia (contactores o variador VFD gobernados por el PLC y paro de emergencia por hardware). **No entra 110/220 V AC** en la PCB y **no se capturan `BTS7960`, `RPWM`, `LPWM`, `R_EN`, `L_EN`, `R_IS` ni `L_IS`**.
 
 ---
 
-## 2. Arquitectura y Jerarquía de Control
+## 2. Arquitectura General
 
 ```mermaid
 flowchart LR
-    PLC["PLC Siemens S7-1200<br/>CPU 1214C AC/DC/RLY"] -->|"Q0.7, Q1.0, Q1.1, Q0.1<br/>(24 V → PC817 → 3.3 V)"| STM["STM32 Nucleo-F401RE<br/>(Socket en PCB)"]
-    STM -->|"CH1-CH3 (Visión)<br/>CH4 (Reserva/Falla)"| PLC
-    STM -->|"PWM PB6 / PB7"| SRV["2x Servos MG995<br/>(Riel 6 V)"]
-    STM <-->|"UART PC6/PC7"| ESP["ESP32-S3<br/>(Pasarela WiFi/MQTT)"]
-    SHP["Sharp GP2Y0A21YK0F<br/>(5 V desde PCB)"] -->|"Señal analógica directa"| AI0["PLC AI0"]
-    CAM["Webcam → Laptop"] -->|"USB/Serie"| STM
+    PSU["Fuente 24 V DC"] -->|"J5 + F1 4A Lento + D3 Schottky + D4 TVS + FB1 Ferrita"| P24["+24V_PROT"]
+    P24 -->|"J6/J7 (LM2596)"| P5["+5V (3 A)"]
+    P5 -->|"U6 (AMS1117-3.3)"| P3V3["+3V3 Lógica"]
+    P5 -->|"J17-6 (E5V, JP5=E5V, JP1=OFF)"| STM["J17/J18: Nucleo-F401RE"]
+    P5 -->|"J1-21 (5V_IN)"| ESP["U7: ESP32-S3-DevKitC-1"]
+    P24 -->|"J8/J9 (XL4015 #1)"| S1["J2: Servo 1 MG995 (6V/5A)"]
+    P24 -->|"J10/J11 (XL4015 #2)"| S2["J3: Servo 2 MG995 (6V/5A)"]
+
+    PLC["PLC S7-1200 CPU 1214C"] -->|"Q0.7, Q1.0, Q1.1, Q0.1 (J1 → PC817, GND_PLC aislado)"| STM
+    STM -->|"BC337 + 1N4007 + Relés K1-K3 (NO)"| PLC
+    STM -->|"BC337 + 1N4007 + Relé K4 (CH4 Fail-Safe NO)"| PLC
+    STM -->|"PB6 / PB7 PWM"| S1
+    STM -->|"PB7 PWM"| S2
+    STM <-->|"PC6/PC7 ↔ GPIO18/17 (UART1)"| ESP
+    STM <-->|"PB8/PB9 + Pull-ups 4.7k"| I2C["J16: Reserva VL53L0X"]
+    SHP["J4: Sharp GP2Y0A21 (5V)"] -->|"SHARP_AI0 directo"| PLC
 ```
 
-| Equipo / Subsistema | Especificación | Estado |
-|---|---|---|
-| PLC Principal | Siemens S7-1200 CPU 1214C AC/DC/RLY (`6ES7 214-1BG40-0XB0`) | **CONFIRMADO** |
-| HMI | Delta DOP-107WV (Modbus TCP `MB_SERVER`, puerto 502) | **CONFIRMADO** |
-| Microcontrolador | STM32 Nucleo-F401RE en socket hembra | **CONFIRMADO** |
-| Pasarela IoT | Familia ESP32-S3 en socket hembra, antena libre | **CONFIRMADO** (devkit **PENDIENTE**) |
-| Actuadores en PCB | 2× Servos MG995 (compuerta y desviador) | **CONFIRMADO** |
-| Sensor de altura | Sharp GP2Y0A21YK0F (alimentado 5 V desde PCB, señal a AI0) | **CONFIRMADO** |
-| Motorreductor | 0.5 HP (hipótesis AC, fuera de PCB) | **PENDIENTE** placa física |
+---
+
+## 3. Auditoría de Alimentación, Tierras, Capacitores y Protecciones
+
+### 3.1 Auditoría de Tierras (`GND` vs `GND_PLC`)
+- **`GND` común de baja tensión (verificado con `get_net_components`):** Comparten exactamente la misma referencia eléctrica de `GND`: entrada 24 V (`J5.2`), TVS (`D4.1`), filtros de entrada (`C5.2`, `C6.2`), entrada y salida del buck LM2596 (`J6.2`, `J7.2`, `C7.2`), regulador `AMS1117-3.3` (`U6.1`, `C8.2`–`C11.2`), entradas y salidas de ambos XL4015 (`J8.2`–`J11.2`), ambos servos MG995 (`J2.3`, `C1.2`, `C16.2`, `J3.3`, `C2.2`, `C17.2`), sensor Sharp (`J4.2`, `C3.2`, `C4.2`), STM32 Nucleo-F401RE (`J17` pines `8, 19, 20, 22`; `J18` pines `9, 20`), ESP32-S3 (`U7` pines `22, 23, 43, 44`, `C12.2`–`C15.2`), emisores de optoacopladores lado 3.3 V (`U2.3`–`U5.3`), emisores de drivers `BC337` (`Q1.3`–`Q4.3`), LEDs (`D1.1`, `D2.1`, `D13.1`) y conector reserva I2C (`J16.2`).
+  - *Criterio de layout futuro:* Aunque la red eléctrica es única (`GND`), en el ruteo de PCB se separarán los retornos de alta corriente de servos (`XL4015` → `J2`/`J3`) respecto a la referencia de lógica y señal analógica (`U6`, `J17`/`J18`, `U7`, `J4`) uniéndolos en un punto limpio junto a `J5`/`J7`.
+- **`GND_PLC` aislado galvánicamente (verificado con `get_net_components`):** Conecta **exclusivamente** el borne `J1.5` (común `0 V` del PLC) con los cátodos lado 24 V de los 4 optoacopladores (`U2.2`–`U5.2`). **No existe unión eléctrica con `GND` de lógica en la PCB.**
+
+### 3.2 Auditoría de Capacitores y Polaridad
+- **`C5` (`100 µF / 50 V`, `Device:C_Polarized` en `+24V_PROT`):** Pin 1 (`+`) a `+24V_PROT`, Pin 2 (`-`) a `GND`. Tensión nominal $50\text{ V} > 2\times 24\text{ V}$ nominal.
+- **`AMS1117-3.3` (`U6`):** Entrada `+5V` con `C8` (`10 µF`, `0805`) + `C9` (`100 nF`, `0805`); salida `+3V3` con `C10` (`22 µF`, `Device:C_Polarized`, Pin 1 `+` a `+3V3`, Pin 2 `-` a `GND`) + `C11` (`100 nF`, `0805`). La hoja de datos del `AMS1117` exige $\ge 22\ \mu\text{F}$ de tantalio o electrolítico con ESR controlado en salida para evitar oscilación del LDO.
+- **`LM2596` (`J6`/`J7`) y `2× XL4015` (`J8`–`J11`):** Los módulos comerciales incluyen sus propios capacitores electrolíticos de entrada/salida, pero para compensar la inductancia del cableado hacia la PCB se añadieron desacoplos locales: `C7` (`100 nF`, `0805`) en `+5V`, `C16` (`470 µF / 16 V` THT polarizado, Pin 1 `+` a `+6V_SERVO1`) + `C1` (`100 nF`) en Servo 1, y `C17` (`470 µF / 16 V` THT polarizado, Pin 1 `+` a `+6V_SERVO2`) + `C2` (`100 nF`) en Servo 2.
+- **No inyección de `+3V3` en Nucleo ni ESP32:** `J17-16 (+3V3)` y `J17-18 (+5V)` quedan `No Connect` (Nucleo alimentada por `J17-6 E5V` con `JP5=E5V` y `JP1=OFF`); `U7` alimentada por `J1-21 (5V_IN)` con `ESP_3V3` desacoplada localmente en `C14`/`C15` sin unirse a `+3V3` del `AMS1117`.
+
+### 3.3 Cambio de Diodos Flyback a `1N4007` (`D5`, `D7`, `D9`, `D11`)
+- Se sustituyeron los `1N4148` (`150 mA` continuos, `DO-35`) por **`1N4007`** (`1000 V` inversos, `1 A` continua, pico no repetitivo `30 A`, encapsulado clásico THT `DO-41` paso `10.16 mm`). Ofrecen más de $12\times$ margen sobre los $\sim 71.4\text{ mA}$ de bobina del `SRD-05VDC-SL-C` y alta disponibilidad en México.
+
+### 3.4 Criterios de Selección para TVS (`D4`) y Ferrita (`FB1`) — Provisionales
+- **Supresor TVS (`D4`, `TVS_PENDIENTE`):** No se congela matrícula hasta medir la fuente de 24 V real. Criterios obligatorios:
+  1. Tensión de corte inverso $V_{RWM} \ge 26\text{–}28\text{ V}$ (superior al máximo de la fuente de 24 V considerando $\pm 10\%$ de regulación, sin conducir en régimen normal tras la caída de `D3`).
+  2. Tensión de sujeción máxima $V_C$ por debajo del $V_{IN,max}$ de los convertidores adquiridos (`XL4015`: $36\text{–}38\text{ V}$ abs max; `LM2596`: $40\text{ V}$).
+  3. Potencia pico $\ge 600\text{ W}$ (serie `P6KE` / `SMBJ`) o $1500\text{ W}$ (`1.5KE`).
+- **Ferrita (`FB1`, `FERRITA_>=3A_PENDIENTE`):** Criterios obligatorios:
+  1. Corriente DC continua nominal $I_{rated} \ge 3\text{ A}$ sin saturación térmica ni caída significativa de impedancia.
+  2. Resistencia DC $R_{DC} < 50\text{ m}\Omega$ para limitar pérdidas a $< 0.45\text{ W}$ en picos de $3\text{ A}$.
+  3. Impedancia característica a $100\text{ MHz}$ adecuada para atenuar ruido de conmutación de los bucks hacia la fuente de 24 V.
 
 ---
 
-## 3. Especificación Detallada por Bloques
+## 4. Corrección Estructural de Nucleo-F401RE y Reserva I2C1
 
-### Resumen de estado de captura en KiCad
+### 4.1 Reemplazo del Footprint Morpho-144 por Dos Sockets Hembra `2×19` (`J17`, `J18`)
+- En la revisión previa se detectó que `MCU_Module:NUCLEO64-F411RE` asignaba por defecto `Module:ST_Morpho_Connector_144_STLink` (148 pads de Nucleo-144, inválido para `CN10` de Nucleo-64) y que el footprint estándar `PinSocket_2x19_P2.54mm_Vertical` de KiCad invierte el orden impar/par respecto a la vista superior de una tarjeta Nucleo montada hacia arriba.
+- Se creó la librería local del proyecto (`pcb-interfaz/lib/pcb_interfaz_prov.kicad_sym` y `pcb_interfaz_prov.pretty`) con:
+  - Símbolos `NUCLEO-F401RE_CN7_PROV` (`J17`, 38 pines `1`–`38`) y `NUCLEO-F401RE_CN10_PROV` (`J18`, 38 pines `1`–`38`), mapeados 1-a-1 contra el manual oficial **ST UM1724** (`MB1136`).
+  - Footprint provisional `pcb_interfaz_prov:Socket_2x19_Morpho_P2.54mm_PROV` (impares a la izquierda `x=0`, pares a la derecha `x=2.54 mm`, fila `1` arriba). **La separación física entre `J17` (`CN7`) y `J18` (`CN10`) queda pendiente de medir con calibrador antes del layout.**
 
-| Bloque | Descripción | Estado de Definición | Estado en KiCad |
-|---|---|---|---|
-| **Bloque 1** | Alimentación (24 V → 5 V, 3.3 V, 6 V servos) | **PROPUESTA / PENDIENTE** | Pendiente de confirmación |
-| **Bloque 2** | STM32 Nucleo-F401RE en socket hembra | **CONFIRMADO** | **Capturado (`U1`)** |
-| **Bloque 3** | Entradas PLC → STM32 (4× PC817 DIP) | **CONFIRMADO** | **Capturado (`J1`, `U2`–`U5`, `R1`–`R8`)** |
-| **Bloque 4** | Salidas STM32 → PLC (Relés CH1–CH4) | **PENDIENTE** modelo/footprint | Pendiente de confirmación |
-| **Bloque 5** | Servos MG995 (2× PWM + 6 V) | **CONFIRMADO** | **Capturado (`J2`, `J3`, `C1`, `C2`)** |
-| **Bloque 6** | Sensor Sharp GP2Y0A21YK0F | **CONFIRMADO** | **Capturado (`J4`, `C3`, `C4`)** |
-| **Bloque 7** | Pasarela ESP32-S3 en socket hembra | **PENDIENTE** devkit/pinout | Pendiente de confirmación |
-| **Bloque 8** | Indicación LED (330 Ω) | **CONFIRMADO** | **Capturado (`D1`, `D2`, `R9`, `R10`)** |
+### 4.2 Reserva I2C1 (`J16`, `R20`, `R21`) para VL53L0X
+- Se agregó el conector hembra `J16` (`PinSocket_1x04_P2.54mm_Vertical`, valor `I2C_VL53L0X_PROV`) con pines `+3V3`, `GND`, `I2C1_SCL` (`J18-3` / `PB8`) e `I2C1_SDA` (`J18-5` / `PB9`).
+- Se añadieron resistencias pull-up `R20` y `R21` de **`4.7 kΩ` (`0805`)** desde `I2C1_SCL` y `I2C1_SDA` hacia `+3V3`.
 
 ---
 
-### 3.1 Bloque 2 — STM32 Nucleo-F401RE (`U1`) [CAPTURADO]
-- **Símbolo KiCad:** `MCU_Module:NUCLEO64-F411RE` (mismo conector ST Morpho 144 pines que F401RE), valor ajustado a `NUCLEO-F401RE`.
-- **Footprint:** `Module:ST_Morpho_Connector_144_STLink`.
-- **Mapeo de pines capturado:**
+## 5. Verificación ERC, Redes y Auditoría de Footprints
 
-| Pin STM32 | Red (Net) en KiCad | Función | Estado |
-|---|---|---|---|
-| `PC0` (Pin 38) | `PLC_Q0_7_SERVO1` | Entrada optoacoplada Q0.7 (Comando Servo 1) | CONFIRMADO |
-| `PC1` (Pin 36) | `PLC_Q1_0_SERVO2` | Entrada optoacoplada Q1.0 (Comando Servo 2) | CONFIRMADO |
-| `PC2` (Pin 35) | `PLC_Q1_1_MARCHA` | Observación Q1.1 (Marcha motor) | CONFIRMADO |
-| `PC3` (Pin 37) | `PLC_Q0_1_DIR` | Observación Q0.1 (Dirección motor) | CONFIRMADO |
-| `PA6` (Pin 51) | `RLY_CH1_COLOR0` | Salida hacia relé CH1 (Color bit 0 → I0.6) | CONFIRMADO |
-| `PA7` (Pin 53) | `RLY_CH2_COLOR1` | Salida hacia relé CH2 (Color bit 1 → I0.7) | CONFIRMADO |
-| `PB0` (Pin 34) | `RLY_CH3_QR_OK` | Salida hacia relé CH3 (QR válido → I1.0) | CONFIRMADO |
-| `PB1` (Pin 62) | `RLY_CH4_RESERVA` | Salida hacia relé CH4 (Reserva / falla → I1.1) | PROPUESTA |
-| `PB6` (Pin 55) | `PWM_SERVO1` | `TIM4_CH1` PWM Servo 1 (Compuerta) | CONFIRMADO |
-| `PB7` (Pin 21) | `PWM_SERVO2` | `TIM4_CH2` PWM Servo 2 (Desviador) | CONFIRMADO |
-| `PC6` (Pin 42) | `UART_ESP_TX` | `USART6_TX` hacia ESP32-S3 | CONFIRMADO |
-| `PC7` (Pin 57) | `UART_ESP_RX` | `USART6_RX` desde ESP32-S3 | CONFIRMADO |
-| `PB5` (Pin 67) | `LED_ACT` | LED de actividad serie/sistema | PROPUESTA |
-| `PB8` (Pin 41) | `I2C1_SCL` | I2C1 opcional (respaldo VL53L0X) | CONFIRMADO reserva |
-| `PB9` (Pin 43) | `I2C1_SDA` | I2C1 opcional (respaldo VL53L0X) | CONFIRMADO reserva |
+### 5.1 Reporte ERC Completo (KiCad 10.0.8 CLI — Sin Maquillar)
+- **Errores (`errors`):** **`0`**
+- **Huérfanos (`find_orphan_items`):** **`0`**
+- **Cortos (`find_shorted_nets`):** **`0`**
+- **Solapamientos (`check_schematic_overlaps`):** **`0`** (`87/87` límites resueltos)
+- **Advertencias (`warnings`):** **`1`**
 
-> [!note] Pines no utilizados
-> Todos los pines no utilizados de `U1` (incluidos `PA0`, `PA1`, `PA8`, `PA9`, `PB10`, `PB11` liberados al retirar el BTS7960) fueron marcados explícitamente con banderas `No Connect` (`45` banderas aplicadas) para garantizar limpieza en ERC.
+| # | Regla ERC | Severidad | Etiqueta / Coordenada | Motivo Técnico (Esperado) |
+|---|---|---|---|---|
+| 1 | `isolated_pin_label` | `warning` | `SHARP_AI0` (`J4` pin 3, `x=259.08, y=109.22`) | La salida analógica del sensor Sharp `GP2Y0A21YK0F` viaja directamente por cable externo desde la bornera `J4.3` hasta la entrada analógica `AI0` del PLC S7-1200, sin entrar al STM32. No se duplicó borne para no alterar la bornera física de 3 posiciones. |
 
----
+*(Los 2 warnings anteriores de `I2C1_SCL` e `I2C1_SDA` quedaron completamente resueltos al conectar `J16`, `R20` y `R21`.)*
 
-### 3.2 Bloque 3 — Entradas PLC a STM32 (`J1`, `U2`–`U5`, `R1`–`R8`) [CAPTURADO]
-- **Bornera de entrada:** `J1` (`Screw_Terminal_01x05`, valor `PLC_IN_24V`):
-  - Pin 1: `IN_24V_Q0_7` | Pin 2: `IN_24V_Q1_0` | Pin 3: `IN_24V_Q1_1` | Pin 4: `IN_24V_Q0_1` | Pin 5: `GND_PLC` (aislado).
-- **Aislamiento galvánico:** 4 optoacopladores `Isolator:PC817` (`Package_DIP:DIP-4_W7.62mm`).
-- **Cálculo de limitación lado 24 V (`R1`–`R4`):** Con 24 V DC de entrada del PLC y $V_F \approx 1.2\text{ V}$ en el LED del PC817, una resistencia de **3.3 kΩ** (0805) fija la corriente en $I_F \approx \frac{24 - 1.2}{3300} \approx 6.9\text{ mA}$ (disipación $\approx 0.16\text{ W}$), manteniendo el LED en zona lineal segura.
-- **Lógica activa en bajo lado 3.3 V (`R5`–`R8`):** Emisor (pin 3) a `GND`, colector (pin 4) con pull-up de **10 kΩ** (0805) hacia `+3V3`. Cuando el PLC activa 24 V, el fototransistor conduce y el GPIO del STM32 lee nivel **bajo** (`0 V`).
+### 5.2 Lista Completa de Redes (`41` redes totales)
+- **Alimentación y referencia (8):** `+24V_RAW`, `+24V_POL`, `+24V_PROT`, `+5V`, `+3V3`, `+6V_SERVO1`, `+6V_SERVO2`, `ESP_3V3`, `GND`, `GND_PLC` *(10 rieles/tierras)*.
+- **Entradas PLC 24 V → 3.3 V (7):** `IN_24V_Q0_7`, `IN_24V_Q1_1`, `IN_24V_Q0_1` *(más nodo `J1.2–R2.1`)*, `PLC_Q0_7_SERVO1`, `PLC_Q1_0_SERVO2`, `PLC_Q1_1_MARCHA`, `PLC_Q0_1_DIR`.
+- **Etapa de relés CH1–CH4 (16):** `RLY_CH1_COLOR0`, `RLY_CH2_COLOR1`, `RLY_CH3_QR_OK`, `RLY_CH4_RESERVA`, `CH1_COIL_N`, `CH1_COM`, `CH1_NO`, `CH2_COIL_N`, `CH2_COM`, `CH2_NO`, `CH3_COIL_N`, `CH3_COM`, `CH3_NO`, `CH4_COIL_N`, `CH4_COM`, `CH4_NO`.
+- **Servos, Sharp, UART, I2C e Indicación (8):** `PWM_SERVO1`, `PWM_SERVO2`, `SHARP_AI0`, `UART_ESP_TX`, `UART_ESP_RX`, `I2C1_SCL`, `I2C1_SDA`, `LED_ACT`.
+
+### 5.3 Componentes sin Footprint
+- **Símbolos virtuales sin footprint (`2`):** `#FLG01` (`power:PWR_FLAG`) y `#FLG02` (`power:PWR_FLAG`). Son directivas puras de ERC en KiCad, no representan hardware físico.
+- **Componentes físicos sin footprint:** **`0`** (los **85 componentes físicos** tienen un footprint asignado: confirmado o provisional).
 
 ---
 
-### 3.3 Bloque 5 — Servos MG995 (`J2`, `J3`, `C1`, `C2`) [CAPTURADO]
-- **Borneras:** `J2` (`SERVO_1_MG995`) y `J3` (`SERVO_2_MG995`), `Screw_Terminal_01x03`:
-  - Pin 1: `PWM_SERVO1` / `PWM_SERVO2` (Cable Naranja)
-  - Pin 2: `+6V_SERVOS` (Cable Rojo)
-  - Pin 3: `GND` (Cable Café)
-- **Desacoplo:** `C1` y `C2` de **100 nF** (0805) entre `+6V_SERVOS` y `GND` cerca de cada conector.
-- **Advertencia de seguridad:** Confirmar en hoja de datos/prueba física el rango de voltaje del MG995 adquirido antes de energizar a 6 V.
+## 6. BOM Preliminar y Estado de Footprints
+
+*(Archivo exportado también en [BOM_preliminar_pcb-interfaz.csv](BOM_preliminar_pcb-interfaz.csv))*
+
+| Cant. | Referencias | Valor | Encapsulado / Footprint KiCad | Estado Valor / FP |
+|---:|---|---|---|---|
+| 9 | `C1–C3, C6–C7, C9, C11–C12, C14` | `100nF` | `Capacitor_SMD:C_0805_2012Metric` | **CONFIRMADO** |
+| 4 | `C4, C8, C13, C15` | `10uF` | `Capacitor_SMD:C_0805_2012Metric` | **CONFIRMADO** |
+| 1 | `C5` | `100uF_50V` | `Capacitor_THT:CP_Radial_D8.0mm_P3.50mm` | **PROVISIONAL** (medir cuerpo/paso) |
+| 1 | `C10` | `22uF_TANT_PROV` | `Capacitor_THT:CP_Radial_D5.0mm_P2.00mm` | **PROVISIONAL** (verificar ESR AMS1117) |
+| 2 | `C16, C17` | `470uF_16V_PROV` | `Capacitor_THT:CP_Radial_D8.0mm_P3.50mm` | **PROVISIONAL** (medir cuerpo/paso) |
+| 7 | `D1–D2, D6, D8, D10, D12–D13` | `LED (0805)` | `LED_SMD:LED_0805_2012Metric` | **CONFIRMADO** |
+| 1 | `D3` | `SB560_POL_INV_PROV` | `Diode_THT:D_DO-201AD_P15.24mm_Horizontal` | **PROVISIONAL** (verificar Schottky comprado) |
+| 1 | `D4` | `TVS_PENDIENTE` | `Diode_THT:D_DO-15_P12.70mm_Horizontal` | **PENDIENTE** valor / **PROVISIONAL** FP |
+| 4 | `D5, D7, D9, D11` | `1N4007` | `Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal` | **CONFIRMADO** |
+| 1 | `F1` | `4A_LENTO` | `Fuse:Fuseholder_Cylinder-5x20mm_Stelvio-Kontek_PTF78_Horizontal_Open` | Valor **CONFIRMADO** / FP **PROVISIONAL** |
+| 1 | `FB1` | `FERRITA_>=3A_PENDIENTE` | `Inductor_THT:L_Axial_L9.5mm_D4.0mm_P12.70mm_Horizontal_Fastron_SMCC` | **PENDIENTE** valor / **PROVISIONAL** FP |
+| 1 | `J1` | `PLC_IN_24V` | `TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-5_1x05_P5.00mm_Horizontal` | **PROVISIONAL** (KF301 `5.00 mm`) |
+| 3 | `J2, J3, J4` | `SERVO_1, SERVO_2, SHARP` | `TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3_1x03_P5.00mm_Horizontal` | **PROVISIONAL** (KF301 `5.00 mm`) |
+| 11 | `J5–J15` | `24V, Bucks, Relés CH1–4` | `TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal` | **PROVISIONAL** (KF301 `5.00 mm`) |
+| 1 | `J16` | `I2C_VL53L0X_PROV` | `Connector_PinSocket_2.54mm:PinSocket_1x04_P2.54mm_Vertical` | **PROVISIONAL** (reserva I2C) |
+| 2 | `J17, J18` | `NUCLEO_CN7/CN10_2x19_PROV` | `pcb_interfaz_prov:Socket_2x19_Morpho_P2.54mm_PROV` | **PROVISIONAL** (medir separación CN7–CN10) |
+| 4 | `K1–K4` | `SRD-05VDC-SL-C_PROV` | `Relay_THT:Relay_SPDT_SANYOU_SRD_Series_Form_C` | **PROVISIONAL** (verificar relé comprado) |
+| 4 | `Q1–Q4` | `BC337` | `Package_TO_SOT_THT:TO-92_Inline` | **CONFIRMADO** |
+| 4 | `R1–R4` | `3.3k` | `Resistor_SMD:R_0805_2012Metric` | **CONFIRMADO** |
+| 4 | `R5–R8` | `10k` | `Resistor_SMD:R_0805_2012Metric` | **CONFIRMADO** |
+| 7 | `R9–R10, R12, R14, R16, R18–R19` | `330` | `Resistor_SMD:R_0805_2012Metric` | **CONFIRMADO** |
+| 4 | `R11, R13, R15, R17` | `1k` | `Resistor_SMD:R_0805_2012Metric` | **CONFIRMADO** |
+| 2 | `R20, R21` | `4.7k` | `Resistor_SMD:R_0805_2012Metric` | **CONFIRMADO** |
+| 4 | `U2–U5` | `PC817` | `Package_DIP:DIP-4_W7.62mm` | **CONFIRMADO** |
+| 1 | `U6` | `AMS1117-3.3` | `Package_TO_SOT_SMD:SOT-223-3_TabPin2` | **CONFIRMADO** |
+| 1 | `U7` | `ESP32-S3-DevKitC-1_PROV` | `pcb_interfaz_prov:ESP32-S3-DevKitC-1_2x22_Socket_PROV` | **PROVISIONAL** (medir devkit y antena) |
 
 ---
 
-### 3.4 Bloque 6 — Sensor Sharp GP2Y0A21YK0F (`J4`, `C3`, `C4`) [CAPTURADO]
-- **Bornera:** `J4` (`SHARP_GP2Y0A21`), `Screw_Terminal_01x03`:
-  - Pin 1: `+5V` | Pin 2: `GND` | Pin 3: `SHARP_AI0` (sale directo a la entrada analógica `AI0` del PLC).
-- **Desacoplo:** `C3` (**100 nF**, 0805) + `C4` (**10 µF**, 0805) en paralelo sobre `+5V` junto a `J4` para filtrar los picos de corriente del LED infrarrojo del sensor.
+## 7. Medidas Físicas con Calibrador Necesarias Antes del Layout
+
+1. **Nucleo-F401RE (`J17`, `J18`):** Separación centro-a-centro exacta entre `CN7` pin 1 y `CN10` pin 1 (esperada `60.96 mm` en MB1136, verificar físicamente), diámetro de pines, alto total de la placa y holgura del conector mini-USB ST-LINK respecto a componentes vecinos (`J2`/`J4`).
+2. **Devkit ESP32-S3 (`U7`):** Número real de pines por fila (`22` vs `20`), distancia entre filas (`22.86 mm` vs `25.40 mm`), largo/ancho del PCB, posición exacta de `5V`, `GND`, `GPIO17`/`GPIO18`, y longitud del saliente de la antena PCB para dejar zona libre de cobre (`keepout`).
+3. **Borneras KF301 (`J1`–`J15`):** Confirmar paso exacto `5.00 mm`, diámetro de pin (para taladro `1.3 mm`), ancho y profundidad de la caja plástica (para evitar colisión con componentes cercanos y orientación de entrada de cables).
+4. **Relés 5 V (`K1`–`K4`):** Distancia entre los 5 pines del `SRD-05VDC-SL-C` comprado, dimensiones del cuerpo (`~19 × 15.5 mm`) y resistencia de bobina con multímetro.
+5. **Módulos Buck (`LM2596` y `2× XL4015`):** Largo, ancho y posición de barrenos de montaje en caso de fijarse dentro del gabinete o encima de la PCB.
+6. **Portafusible (`F1`), Schottky (`D3`), TVS (`D4`), Ferrita (`FB1`) y Electrolíticos (`C5`, `C10`, `C16`, `C17`):** Diámetro de cuerpo, separación de pines (`pitch`) y diámetro de alambre/terminal tras la compra real.
 
 ---
 
-### 3.5 Bloque 8 — Indicación de Alimentación (`D1`, `D2`, `R9`, `R10`) [CAPTURADO]
-- **Criterio unificado:** Todas las resistencias de LED son de **330 Ω** (0805) para simplificar la lista de materiales (BOM).
-  - `D1` (`LED_5V`, 0805) + `R9` (330 Ω) entre `+5V` y `GND` ($\approx 9\text{ mA}$).
-  - `D2` (`LED_3V3`, 0805) + `R10` (330 Ω) entre `+3V3` y `GND` ($\approx 4\text{ mA}$).
+## 8. Registro Visual del Cierre de Esquemático
 
----
+- **PDF vectorial del esquemático completo:** [pcb-interfaz_esquematico_rev1.pdf](pcb-interfaz_esquematico_rev1.pdf)
+- **PNG de cierre de esquemático (3600 px, A3):**
+![Esquemático Cierre Rev 1](capturas/esquematico_cierre_rev1.png)
 
-### 3.6 Bloques Pendientes de Confirmación de Hardware (No congelados en KiCad)
-1. **Bloque 1 (Alimentación):** Entrada 24 V DC protegida (fusible lento 4 A, TVS, ferrita $\ge 3\text{ A}$, protección de polaridad inversa), módulo buck LM2596 (+5 V / 3 A), regulador LDO `AMS1117-3.3` (`SOT-223`), riel +6 V / 10 A para servos (buck 10 A o 2× XL4015 5 A), y regulador separado para ESP32-S3 ($\ge 1\text{ A}$).
-2. **Bloque 4 (Etapa de Relés CH1–CH4):** Relé de 5 V exacto (ej. `SRD-05VDC-SL-C`), driver (`BC337` TO-92 o `ULN2003A`), diodo flyback, LED de canal (330 Ω), borneras de salida al PLC y definición de contacto NO/NC y estado seguro de CH4.
-3. **Bloque 7 (ESP32-S3):** Devkit exacto, pinout, footprint del socket hembra, alimentación exacta y zona de exclusión de cobre bajo la antena.
-
----
-
-## 4. Reglas de Ensamble Híbrido SMD / THT
-
-- **Equipamiento de laboratorio:** Se cuenta con **stencil** y **pistola de calor** (sin horno de reflujo).
-- **Componentes SMD permitidos:** Únicamente encapsulados grandes y fáciles de soldar: resistencias/capacitores **0805**, LEDs **0805** y regulador **SOT-223**. Prohibidos 0402, 0603, QFN y pitch fino.
-- **Componentes THT:** PC817 DIP-4, relés de 5 V, transistores TO-92, borneras (KF301 paso 5 mm), sockets hembra y capacitores electrolíticos.
-- **Orden de ensamble:**
-  1. Soldadura SMD con pasta, stencil y pistola de calor.
-  2. Soldadura THT estándar.
-  3. Soldadura al final de componentes plásticos sensibles al calor (relés, borneras, sockets, electrolíticos).
-
----
-
-## 5. Registro Paso a Paso del Proceso en KiCad
-
-### Paso 1: Creación del proyecto `pcb-interfaz`
-Se creó el proyecto en `pcb-interfaz/pcb-interfaz.kicad_pro` (junto con `.kicad_sch` y `.kicad_pcb`) usando la herramienta `create_project` de Konnect EDA y cargando los toolsets `sch_components`, `sch_wiring`, `sch_export`, `library` y `editor_navigation`.
-
-> [!example] 📸 Espacio para captura 1 — Proyecto vacío creado en KiCad
-> *[Insertar aquí captura de pantalla del gestor de proyectos de KiCad 10 mostrando `pcb-interfaz.kicad_pro` y la hoja vacía inicial]*
-
----
-
-### Paso 2: Captura del Bloque 2 (STM32 Nucleo-F401RE)
-Se insertó el símbolo `MCU_Module:NUCLEO64-F411RE` en el centro de la hoja (`x=175.26, y=105.41`) con referencia `U1`, valor `NUCLEO-F401RE` y footprint `Module:ST_Morpho_Connector_144_STLink`. Se etiquetaron los 15 pines de señal confirmados/propuestos y los rieles `+3V3`, `+5V` y `GND`, y se agregaron 45 banderas `No Connect` en los pines sin uso.
-
-> [!example] 📸 Espacio para captura 2 — Símbolo `U1` y mapeo de pines en esquemático
-> *[Insertar aquí captura de detalle del bloque `U1` en Eeschema mostrando etiquetas de red y banderas No Connect]*
-
----
-
-### Paso 3: Captura del Bloque 3 (Entradas PLC optoacopladas)
-Se colocaron la bornera `J1` (`Screw_Terminal_01x05`), los 4 optoacopladores `U2`–`U5` (`Isolator:PC817` DIP-4), las resistencias limitadoras `R1`–`R4` (`3.3k`, 0805) y los pull-ups `R5`–`R8` (`10k`, 0805). Se verificó el aislamiento entre `GND_PLC` (lado 24 V) y `GND` (lado 3.3 V).
-
-> [!example] 📸 Espacio para captura 3 — Etapa de optoacopladores `PC817`
-> *[Insertar aquí captura de detalle de `J1`, `R1`–`R4`, `U2`–`U5` y `R5`–`R8`]*
-
----
-
-### Paso 4: Captura de Bloques 5, 6 y 8 (Servos, Sharp e Indicación)
-En el lado derecho del esquemático se capturaron las borneras `J2` y `J3` para los servos MG995 con desacoplo `C1`/`C2` (`100nF`), la bornera `J4` para el sensor Sharp con desacoplo `C3`/`C4` (`100nF` + `10uF`), y los LEDs de alimentación `D1` (`+5V`) y `D2` (`+3V3`) con resistencias de `330 Ω` (`R9`, `R10`).
-
-> [!example] 📸 Espacio para captura 4 — Bloques de Servos, Sharp e Indicación LED
-> *[Insertar aquí captura de detalle de `J2`, `J3`, `J4`, `D1`, `D2`]*
-
----
-
-### Paso 5: Verificación ERC y renderizado del avance actual
-Se ejecutó `run_erc` (KiCad 10.0.8 CLI) sobre `pcb-interfaz.kicad_sch`:
-- **Advertencias (Warnings):** `0`
-- **Errores de cableado/cortocircuitos:** `0`
-- **Errores totales:** `3` — exclusivamente `power_pin_not_driven` en los rieles `GND`, `+3V3` y `+5V`, lo cual es esperado porque el **Bloque 1 (Alimentación)** aún está pendiente de confirmación para ser capturado.
-
-Se generó automáticamente la captura del esquemático completo mediante `render_schematic_png`:
-
-![Avance 1 del Esquemático pcb-interfaz](capturas/esquematico_avance_1.png)
-
-> [!example] 📸 Espacio para captura 5 — Ventana de ERC en KiCad
-> *[Insertar aquí captura opcional de la ventana de ERC de KiCad mostrando los 3 avisos de rieles de alimentación pendientes y 0 errores de conexión]*
-
----
-
-### Paso 6 (Siguiente): Captura de Bloques 1, 4 y 7
-Una vez confirmados:
-1. Modelo exacto del devkit ESP32-S3,
-2. Relé de 5 V y configuración de CH4,
-3. Módulos buck/LDO definitivos y borneras KF301 reales medidas con calibrador,
-
-se procederá a capturar los Bloques 1, 4 y 7 y ejecutar ERC en **0 errores y 0 advertencias**.
-
-> [!example] 📸 Espacio para captura 6 — Esquemático completo (Bloques 1 a 8) con ERC en 0
-> *[Insertar aquí captura del esquemático final con ERC en cero]*
-
----
-
-### Paso 7 (Siguiente): Asignación de footprints y actualización de PCB
-- Verificar con calibrador Vernier las dimensiones físicas de Nucleo-F401RE, ESP32-S3, borneras KF301 (paso 5.0 mm vs 5.08 mm), relés y módulos buck.
-- Asignar footprints faltantes a `J1`–`J4` y nuevos conectores.
-- Ejecutar `Update PCB from Schematic`.
-
-> [!example] 📸 Espacio para captura 7 — Tabla de asignación de footprints
-> *[Insertar aquí captura de Assign Footprints]*
-
----
-
-### Paso 8 (Siguiente): Layout PCB, Ruteo, DRC en cero y Vista 3D
-- Definir contorno de placa, planos de `GND`, separación física entre zona `GND_PLC` (24 V) y lógica (3.3 V / 5 V), ancho de pistas para riel `+6V_SERVOS` (hasta 10 A) y área libre de cobre bajo la antena de la ESP32-S3.
-- Ejecutar DRC hasta obtener **0 errores**.
-- Revisar vista 3D de colisiones mecánicas entre borneras, relés y sockets.
-
-> [!example] 📸 Espacio para captura 8 — Layout 2D y Ruteo en PCB Editor
-> *[Insertar aquí captura del PCB Editor con pistas y planos de cobre]*
-
-> [!example] 📸 Espacio para captura 9 — Resultado de DRC en cero y Vista 3D
-> *[Insertar aquí capturas del reporte DRC en 0 y del Visor 3D]*
-
----
-
-## 6. Lista de Pendientes Críticos (Checklist de Cierre)
-
-1. **Placa física del motor:** Confirmar AC/DC, fases, voltaje, corriente y relación de reducción para cerrar gabinete de potencia (contactor vs VFD).
-2. **Devkit exacto ESP32-S3:** Definir placa exacta, pinout, footprint de socket y antena libre.
-3. **Relé exacto de 5 V:** Confirmar modelo (ej. `SRD-05VDC-SL-C`), driver (`BC337` o `ULN2003A`) y función/estado seguro de `CH4`.
-4. **Alimentación definitiva:** Confirmar LM2596, XL4015 (o buck 10 A), AMS1117-3.3 y protecciones de 24 V.
-5. **Borneras exactas:** Confirmar paso real (5 mm) y corriente admisible.
-6. **Medición física con calibrador:** Nucleo, ESP32-S3, bucks, relés y borneras antes de generar Gerbers.
-7. **Rango de voltaje MG995:** Validar compatibilidad real a 6 V y corriente de bloqueo.
-8. **Botonera en tablero:** Definir si se usa botonera completa (consume 14/14 DI del PLC).
+> [!example] 📸 Espacio para captura manual — Esquemático final verificado en KiCad 10 Eeschema
+> *[Insertar captura de la ventana de KiCad 10 mostrando el ERC final con 0 errores y 1 warning esperado (`SHARP_AI0`), más capturas físicas con calibrador de Nucleo-F401RE, ESP32-S3, KF301 y SRD-05VDC-SL-C antes de iniciar Layout]*
