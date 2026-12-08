@@ -19,6 +19,8 @@ Fecha: 2026-12-07
 > Este documento registra el diseño completo de cierre de esquemático de la tarjeta de interfaz **`pcb-interfaz`** en **KiCad 10.0.8** mediante el servidor MCP **Konnect EDA**.
 >
 > El esquemático está **cerrado a nivel lógico y de huella provisional** en hoja **A3** (`87` símbolos totales: `85` componentes físicos con footprint asignado + `2` directivas `PWR_FLAG`), con **0 errores en ERC** y **1 advertencia esperada y documentada (`SHARP_AI0`)**. **No se ha ejecutado layout de PCB ni generación de Gerbers**: todo componente o footprint marcado como **PROVISIONAL** o **PENDIENTE** requiere validación física con calibrador antes de pasar a PCB Editor.
+>
+> **Corrección en rama `fix/leds-reles-pcb-interfaz`:** se corrigió la orientación de los LEDs de relé `D6`, `D8`, `D10` y `D12` y de los diodos flyback `D5`, `D7`, `D9` y `D11`. El PDF `pcb-interfaz_esquematico_rev1.pdf` todavía corresponde a la revisión anterior y queda **pendiente de regenerar** desde el esquemático corregido.
 
 ---
 
@@ -68,6 +70,11 @@ flowchart LR
 
 ### 3.3 Cambio de Diodos Flyback a `1N4007` (`D5`, `D7`, `D9`, `D11`)
 - Se sustituyeron los `1N4148` (`150 mA` continuos, `DO-35`) por **`1N4007`** (`1000 V` inversos, `1 A` continua, pico no repetitivo `30 A`, encapsulado clásico THT `DO-41` paso `10.16 mm`). Ofrecen más de $12\times$ margen sobre los $\sim 71.4\text{ mA}$ de bobina del `SRD-05VDC-SL-C` y alta disponibilidad en México.
+
+### 3.3.1 Corrección de orientación de LEDs y diodos flyback de relé
+- **LEDs de indicación `D6`, `D8`, `D10` y `D12`:** en la revisión anterior estaban invertidos y no encenderían al energizar la bobina. La orientación final por canal es **`+5V` → resistencia de `330 Ω` (`R12`, `R14`, `R16`, `R18`) → ánodo del LED → cátodo del LED → `CHx_COIL_N`**. Cuando el `BC337` conduce, `CHx_COIL_N` baja hacia `GND` y el LED queda en directa.
+- **Diodos flyback `D5`, `D7`, `D9` y `D11`:** también se corrigió su orientación. La conexión final es **cátodo a `+5V`** y **ánodo a `CHx_COIL_N`**, en paralelo con la bobina del relé. Así el diodo queda en inversa durante la energización normal y ofrece el camino de recirculación al apagarse la bobina.
+- Esta corrección no cambia referencias, valores, footprints ni el BOM; solo cambia la rotación de los ocho símbolos en el esquemático. El PDF `pcb-interfaz_esquematico_rev1.pdf` aún no refleja esta corrección y debe regenerarse antes de usarlo como entregable final.
 
 ### 3.4 Criterios de Selección para TVS (`D4`) y Ferrita (`FB1`) — Provisionales
 - **Supresor TVS (`D4`, `TVS_PENDIENTE`):** No se congela matrícula hasta medir la fuente de 24 V real. Criterios obligatorios:
