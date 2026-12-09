@@ -1,0 +1,1008 @@
+% Documentación del diseño del sistema embebido y de la PCB pcb-interfaz
+% Trabajo terminal IPN-UPIIH. Compilar con pdfLaTeX (Overleaf).
+% Las imágenes deben estar en la carpeta imagenes/ con los nombres exactos
+% usados en los comandos \includegraphics de este archivo.
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{siunitx}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage{pgfgantt}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+
+\sisetup{output-decimal-marker={.}, group-separator={,}}
+\graphicspath{{imagenes/}}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small pcb-interfaz --- Diseño del sistema embebido}
+\fancyhead[R]{\small IPN-UPIIH}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcommand{\pendiente}{\textbf{PENDIENTE}}
+\newcommand{\confirmado}{\textbf{CONFIRMADO}}
+\newcommand{\provisional}{\textbf{PROVISIONAL}}
+
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  {\large\bfseries INSTITUTO POLITÉCNICO NACIONAL\par}
+  \vspace{0.4em}
+  {\large UPIIH $\cdot$ UNIDAD PROFESIONAL INTERDISCIPLINARIA DE INGENIERÍA\par}
+  \vspace{0.8em}
+  \rule{\textwidth}{0.6pt}\par
+  \vspace{2.2cm}
+  {\LARGE\bfseries Diseño y desarrollo del sistema embebido y la tarjeta
+  electrónica de interfaz para el prototipo de sistema didáctico de banda
+  transportadora\par}
+  \vspace{1.2cm}
+  {\large Documentación técnica del diseño embebido\par}
+  \vspace{2.2cm}
+  {\large\bfseries PROYECTO DE SISTEMAS EMBEBIDOS\par}
+  \vspace{0.6em}
+  {\large Trabajo Terminal asociado\par}
+  \vspace{0.6em}
+  {\large Prototipo de sistema didáctico de banda transportadora para
+  automatización industrial mediante PLC\par}
+  \vfill
+  {\large Victor Francisco Villafaña Hernández\par}
+  \vspace{1cm}
+\end{titlepage}
+
+\begin{abstract}
+Este documento describe, con detalle de ingeniería, el diseño del sistema
+embebido del trabajo terminal y, en particular, por qué la tarjeta de
+interfaz \texttt{pcb-interfaz} quedó diseñada de la forma en que quedó. El
+proyecto general ---una banda transportadora didáctica gobernada por un PLC
+industrial--- se presenta solo como contexto; el centro del documento es la
+electrónica embebida: la jerarquía PLC--microcontrolador, el aislamiento de
+entradas de \SI{24}{\volt}, la etapa de relés con canal de falla
+\textit{fail-safe}, la alimentación protegida de baja tensión, el criterio
+híbrido SMD/THT, el cálculo de pistas según IPC-2221 e IPC-2221B, la lista de
+componentes, la verificación ERC/DRC y los pendientes físicos que deben
+cerrarse antes de fabricar. La tarjeta final mide
+\SI{192}{\milli\meter}~$\times$~\SI{138}{\milli\meter}, es de dos capas con
+cobre de 1~oz, y su diseño en KiCad~10 cerró con ERC de 0~errores y DRC de
+0~violaciones.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section{Contexto del proyecto}
+% =====================================================================
+
+El trabajo terminal consiste en un \textbf{prototipo de sistema didáctico de
+banda transportadora para enseñanza y capacitación en automatización
+industrial mediante PLC}, desarrollado en la Unidad Profesional
+Interdisciplinaria de Ingeniería (UPIIH) del Instituto Politécnico Nacional.
+Su finalidad es didáctica: reproducir, a escala de laboratorio, los elementos
+que un estudiante de mecatrónica encuentra en una línea industrial real ---
+transporte de piezas, detección, clasificación, actuadores, interfaz
+hombre--máquina y supervisión--- para poder practicar programación de PLC,
+instrumentación y control sobre un sistema físico seguro.
+
+El sistema completo integra, entre otros elementos:
+
+\begin{itemize}[leftmargin=*]
+  \item Una banda transportadora accionada por un motorreductor con motor
+        \textbf{U.S.\ Motors/Emerson de 0.50~hp (\SI{0.37}{\kilo\watt}),
+        AC trifásico 208/230/460~V, 1745~rpm, armazón 56C}.
+  \item Un \textbf{PLC Siemens S7-1200 CPU 1214C AC/DC/RLY}
+        (6ES7~214-1BG40-0XB0) que gobierna la secuencia industrial.
+  \item Un \textbf{variador de frecuencia (VFD)} de al menos
+        0.50~hp que acciona el motor en baja tensión trifásica
+        (\SIrange{208}{230}{\volt}).
+  \item Una \textbf{HMI Delta DOP-107WV} comunicada con el PLC por Modbus TCP
+        (puerto 502).
+  \item Sensores ópticos e inductivo, un sensor analógico de altura
+        \textbf{Sharp GP2Y0A21YK0F} y dos servomotores \textbf{MG995}
+        (compuerta y desviador) para la clasificación.
+  \item Una cadena de visión por computadora (webcam $\rightarrow$
+        clasificación de color y decodificación QR) cuyos resultados deben
+        llegar al PLC como señales digitales industriales.
+  \item El \textbf{sistema embebido} objeto de este documento: un
+        microcontrolador STM32 que traduce entre el mundo de la computadora y
+        el del PLC, acciona los servos y reporta telemetría mediante una
+        pasarela WiFi.
+\end{itemize}
+
+De todo lo anterior, este documento se concentra en una sola pieza: la
+tarjeta \texttt{pcb-interfaz}. El resto del sistema aparece únicamente en la
+medida en que explica las decisiones de diseño de esa tarjeta.
+
+\subsection{El problema que resuelve la PCB}
+
+Sin una tarjeta de interfaz, el sistema embebido tendría que construirse con
+módulos comerciales sueltos, cables Dupont y fuentes improvisadas. Eso
+funciona en una mesa de pruebas, pero es frágil para un equipo didáctico que
+será manipulado por estudiantes: falsos contactos, ruido, conexiones
+invertidas y ningún aislamiento entre los \SI{24}{\volt} del PLC y la lógica
+de \SI{3.3}{\volt} del microcontrolador.
+
+La \texttt{pcb-interfaz} resuelve ese problema concentrando en una sola
+placa de baja tensión (\SI{24}{\volt} DC de entrada; rieles de
+\SI{6}{\volt}, \SI{5}{\volt} y \SI{3.3}{\volt}) todo lo que el sistema
+embebido necesita para convivir con el PLC de forma segura y repetible:
+
+\begin{itemize}[leftmargin=*]
+  \item sockets hembra para la tarjeta STM32 Nucleo-F401RE y para la
+        ESP32-S3, de modo que ambas sean reemplazables sin desoldar;
+  \item cuatro entradas de comando/observación desde el PLC, aisladas
+        galvánicamente con optoacopladores PC817;
+  \item cuatro salidas hacia el PLC mediante una etapa de relés armada en la
+        propia PCB, una de ellas con lógica \textit{fail-safe} de salud del
+        sistema;
+  \item alimentación protegida (fusible, polaridad inversa, TVS, ferrita) y
+        distribución hacia los módulos convertidores externos;
+  \item borneras de tornillo para todo el cableado de campo, en lugar de
+        conectores de fricción.
+\end{itemize}
+
+Igual de importante es lo que la PCB \textbf{no} es: no contiene la etapa de
+potencia del motor (ni VFD, ni contactores, ni guardamotor, ni puente~H),
+no maneja tensión de red AC ---su tensión máxima es \SI{24}{\volt} DC---, no
+lleva el microcontrolador soldado en silicio y no procesa visión. Cada una de
+esas exclusiones es una decisión deliberada que se justifica en las secciones
+siguientes.
+
+% =====================================================================
+\section{Arquitectura del sistema embebido}
+% =====================================================================
+
+\subsection{Jerarquía de control: el PLC gobierna}
+
+La decisión arquitectónica principal es la \textbf{jerarquía de control}: el
+PLC gobierna la secuencia industrial por encima del microcontrolador. Es un
+diseño híbrido PLC + microcontrolador, no un sistema donde el STM32 compita
+con el PLC por mandar la máquina.
+
+\begin{itemize}[leftmargin=*]
+  \item El \textbf{PLC S7-1200} manda la secuencia: gobierna el VFD (marcha
+        adelante, marcha reversa y velocidades \textit{preset}), supervisa la
+        cadena de falla general, comanda los desviadores y atiende la HMI.
+  \item El \textbf{STM32} ejecuta lo que el PLC no hace bien: genera el PWM de
+        los servos MG995 bajo permiso del PLC, traduce el resultado de la
+        visión por computadora a contactos secos que el PLC entiende, observa
+        marcha y dirección del motor para telemetría y mantiene cerrado el
+        canal de salud CH4 solo mientras el sistema embebido esté sano.
+  \item La \textbf{ESP32-S3} es exclusivamente una pasarela WiFi/MQTT de
+        telemetría; no participa en el control.
+  \item La \textbf{computadora} procesa la visión (color y QR) y entrega el
+        resultado al STM32 por USB/serie.
+  \item El \textbf{paro de emergencia} corta por hardware la habilitación del
+        VFD, sin depender de ningún software.
+\end{itemize}
+
+Esta jerarquía tiene una consecuencia directa sobre la PCB: el STM32 nunca
+acciona el motor. Solo \textit{observa} las órdenes de marcha que el PLC
+envía al VFD, a través de optoacopladores, para poder reportarlas en la
+telemetría. Por eso la tarjeta no necesita ninguna etapa de potencia de
+motor, y por eso un módulo puente~H tipo BTS7960 ---considerado en una etapa
+temprana cuando aún no se conocía el motor real--- quedó definitivamente
+descartado al confirmarse que el motor es AC trifásico: un puente~H es para
+motores DC y no puede accionar un motor de inducción trifásico, por más que
+sus límites de tensión y corriente parezcan ``estar en rango''.
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+      node distance=1.6cm and 2.2cm,
+      caja/.style={draw, rounded corners, align=center, font=\small,
+                   minimum width=2.7cm, minimum height=0.95cm},
+      flecha/.style={-{Stealth[length=2.2mm]}, thick},
+      etq/.style={font=\footnotesize, fill=white, inner sep=1.5pt}]
+    \node[caja] (pc) {Computadora\\visión: color y QR};
+    \node[caja, right=of pc] (stm) {STM32\\Nucleo-F401RE};
+    \node[caja, right=of stm] (plc) {PLC S7-1200\\CPU 1214C};
+    \node[caja, right=of plc] (vfd) {VFD\\(fuera de la PCB)};
+    \node[caja, below=of vfd] (motor) {Motor trifásico\\0.50 hp, 56C};
+    \node[caja, below=of stm] (esp) {ESP32-S3\\WiFi/MQTT};
+    \node[caja, below=of pc] (servos) {Servos MG995\\compuerta y desviador};
+    \node[caja, below=of plc] (hmi) {HMI Delta\\Modbus TCP};
+    \draw[flecha] (pc) -- node[etq,above=2pt]{USB/serie} (stm);
+    \draw[flecha] ([yshift=6pt]stm.east) -- node[etq,above=2pt]{relés CH1--CH4}
+      ([yshift=6pt]plc.west);
+    \draw[flecha] ([yshift=-6pt]plc.west) -- node[etq,below=2pt]{PC817 24 V}
+      ([yshift=-6pt]stm.east);
+    \draw[flecha] (plc) -- node[etq,above=2pt]{FWD/REV/preset} (vfd);
+    \draw[flecha] (vfd) -- node[etq,right=2pt]{208--230 V 3$\sim$} (motor);
+    \draw[flecha] (stm) -- node[etq,right=2pt]{UART} (esp);
+    \draw[flecha] (stm.south west) -- node[etq,left=2pt]{PWM} (servos.north east);
+    \draw[flecha] (plc) -- (hmi);
+  \end{tikzpicture}}
+  \caption{Arquitectura general. La \texttt{pcb-interfaz} contiene al STM32,
+  la ESP32-S3, los optoacopladores PC817 y la etapa de relés; el VFD y el
+  motor quedan fuera, en el gabinete de potencia.}
+  \label{fig:arquitectura}
+\end{figure}
+
+\subsection{Equipos principales}
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Equipos principales del sistema y su estado de definición.}
+  \label{tab:equipos}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{8.7cm}>{\raggedright\arraybackslash}p{4.3cm}@{}}
+    \toprule
+    \textbf{Equipo} & \textbf{Dato} & \textbf{Estado} \\
+    \midrule
+    PLC & Siemens S7-1200 CPU 1214C AC/DC/RLY, 6ES7~214-1BG40-0XB0 & \confirmado \\
+    HMI & Delta DOP-107WV, Modbus TCP, puerto 502 & \confirmado \\
+    Motor & U.S.\ Motors/Emerson 0.50~hp, AC trifásico
+            208/230/460~V, 1745~rpm, armazón 56C & \confirmado \\
+    Accionamiento & VFD $\geq$ 0.50~hp fuera de la PCB, salida
+            \SIrange{208}{230}{\volt} trifásica & Arquitectura confirmada; modelo exacto pendiente \\
+    Microcontrolador & STM32 Nucleo-F401RE en dos sockets hembra
+            $2\times19$ (J17, J18) & \confirmado \\
+    Pasarela & ESP32-S3-DevKitC-1 en socket hembra (U7), antena libre
+            & \confirmado \\
+    Servos & 2$\times$ MG995, compuerta y desviador, riel de
+            \SI{6}{\volt} con capacidad total de \SI{10}{\ampere}
+            & Rol confirmado; corriente de bloqueo pendiente de medir \\
+    Sensor de altura & Sharp GP2Y0A21YK0F alimentado en la PCB, salida
+            directa a AI0 del PLC & \confirmado \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Por qué la PCB quedó así: decisiones de diseño}
+% =====================================================================
+
+\subsection{Motor trifásico y VFD fuera de la PCB}
+
+La placa de características del motor confirmó un motor de inducción AC
+trifásico de doble tensión. La ruta de potencia y control quedó por tanto
+como \textbf{PLC $\rightarrow$ VFD $\rightarrow$ motor trifásico}, con el
+motor conectado en su esquema de baja tensión (\SIrange{208}{230}{\volt}
+trifásica) a las terminales U/V/W del variador, más tierra física PE al
+chasis. En el laboratorio se dispone de alimentación trifásica, condición
+necesaria para esta ruta.
+
+Mantener la potencia fuera de la PCB es la decisión de seguridad más
+importante del diseño:
+
+\begin{itemize}[leftmargin=*]
+  \item En la \texttt{pcb-interfaz} no entra tensión de red
+        (110/208/220/230/460~V AC); su máximo es \SI{24}{\volt} DC.
+        Esto simplifica distancias de aislamiento, fabricación y manipulación
+        por estudiantes.
+  \item El VFD ya resuelve arranque, inversión, velocidades y protección
+        térmica del motor con electrónica certificada; replicarlo en una PCB
+        propia implicaría bus DC de cientos de volts, IGBT, drivers de
+        compuerta y protecciones que no aportan al objetivo didáctico.
+  \item El PLC comanda el VFD con salidas digitales (FWD, REV y dos
+        velocidades \textit{preset}); como la CPU 1214C no tiene salida
+        analógica integrada, las velocidades escalonadas por entradas
+        digitales del VFD evitan módulos adicionales.
+  \item El paro de emergencia corta la habilitación del VFD por hardware
+        (STO/Enable), de modo que la detención segura no depende del ladder ni
+        del firmware.
+\end{itemize}
+
+\subsection{Microcontroladores en sockets, no soldados}
+
+Tanto la Nucleo-F401RE como la ESP32-S3 van en \textbf{sockets hembra
+soldados} a la PCB. La razón es práctica y didáctica: son tarjetas de
+desarrollo completas (con su regulador, su interfaz de programación y, en el
+caso de la Nucleo, el ST-LINK), baratas y reemplazables. Soldar el silicio
+directamente obligaría a replicar alimentación, cristal, reset y depuración
+en la PCB, encareciendo el diseño y perdiendo la posibilidad de retirar la
+tarjeta para programarla o sustituirla si se daña.
+
+La Nucleo se monta sobre dos sockets $2\times19$ que reproducen sus
+conectores Morpho CN7 y CN10, separados \SI{60.96}{\milli\meter} según el
+plano/plantilla oficial. Se alimenta únicamente por el pin E5V
+(\SI{5}{\volt}) desde el riel de la PCB, con el puente JP5 en la posición
+E5V y JP1 retirado, y dejando sin conectar los pines de \SI{3.3}{\volt} y
+\SI{5}{\volt} de la Morpho para no enfrentar el regulador interno de la
+Nucleo contra el AMS1117 de la tarjeta. La ESP32-S3-DevKitC-1 se monta en dos
+tiras $1\times22$ separadas \SI{22.86}{\milli\meter}, con la antena en
+voladizo sobre una zona de la PCB sin cobre (\textit{keepout} de
+\SI{8}{\milli\meter}), porque el cobre bajo la antena degradaría el enlace
+WiFi.
+
+\subsection{Entradas del PLC aisladas con PC817}
+
+Las señales que bajan del PLC al STM32 son de \SI{24}{\volt}, el estándar de
+campo industrial, mientras que los GPIO del STM32 toleran \SI{3.3}{\volt}.
+Cada una de las cuatro entradas pasa por un optoacoplador \textbf{PC817 en
+encapsulado DIP-4}:
+
+\begin{itemize}[leftmargin=*]
+  \item Resistencia limitadora de \SI{3.3}{\kilo\ohm} en el lado de
+        \SI{24}{\volt}, que fija la corriente del LED interno en
+        $\approx$\SI{6.9}{\milli\ampere}.
+  \item Pull-up de \SI{10}{\kilo\ohm} a \SI{3.3}{\volt} en el colector, con
+        lógica \textbf{activa en bajo}: PLC en \SI{24}{\volt}
+        $\Rightarrow$ GPIO en 0; PLC en \SI{0}{\volt} $\Rightarrow$ GPIO
+        en 1.
+  \item La tierra del lado PLC (\texttt{GND\_PLC}) está \textbf{aislada
+        galvánicamente} de la tierra lógica (\texttt{GND}); ambas solo se
+        relacionan fuera de la PCB según el arnés de gabinete. Una franja de
+        la serigrafía marca la barrera de aislamiento.
+\end{itemize}
+
+El encapsulado DIP se eligió sobre el SMD por disponibilidad local y facilidad
+de soldadura manual, criterio que se repite en todo el diseño
+(Sección~\ref{sec:hibrido}).
+
+\subsection{Salidas al PLC con relés y canal \textit{fail-safe}}
+
+En sentido contrario, el STM32 entrega al PLC cuatro \textbf{contactos secos
+normalmente abiertos (NO)} mediante relés SRD-05VDC-SL-C de \SI{5}{\volt}
+armados en la propia PCB (no un módulo comercial de relés). Cada canal lleva
+transistor BC337 con resistencia de base de \SI{1}{\kilo\ohm}, diodo
+\textit{flyback} 1N4007 contra el pico inductivo de la bobina, LED indicador
+con \SI{330}{\ohm} y ---detalle crítico--- \textbf{resistencia pull-down
+base--emisor de \SI{10}{\kilo\ohm}}.
+
+El pull-down garantiza que, durante reset, encendido o reprogramación, cuando
+el GPIO del STM32 queda en alta impedancia, la base del transistor se
+descargue a tierra y el relé permanezca apagado. Sin él, una base flotante
+podría energizar un relé de forma espuria justo en el arranque.
+
+Los canales CH1--CH3 reportan la clasificación de visión (bit~0 y bit~1 de
+color, y QR válido). El canal \textbf{CH4} es distinto: es el canal de
+\textbf{salud del sistema embebido}, conectado en serie con el contacto de
+falla del VFD en la cadena de falla general del PLC (entrada I1.1). Su lógica
+es \textit{fail-safe}:
+
+\begin{enumerate}[leftmargin=*]
+  \item Al arrancar, CH4 está abierto: el PLC interpreta cadena abierta como
+        ``no listo / falla''.
+  \item El firmware solo energiza CH4 después de validar reloj, periféricos
+        y lazo principal, y operando bajo \textbf{watchdog} por hardware.
+  \item Si el firmware se bloquea, entra en \textit{HardFault}, pierde
+        alimentación o el watchdog dispara, CH4 se abre de inmediato y el PLC
+        detiene la secuencia.
+\end{enumerate}
+
+Es decir, el sistema debe \textit{demostrar} continuamente que está sano para
+que la máquina pueda operar; cualquier silencio se interpreta como falla.
+Los relés solo conmutan estas señales lentas: el PWM de los servos nunca pasa
+por un relé.
+
+\subsection{Servos con alimentación dedicada}
+
+Los dos MG995 (compuerta y desviador) reciben PWM desde los temporizadores
+del STM32 (TIM4\_CH1 y TIM4\_CH2), pero su alimentación no sale de la lógica:
+cada servo tiene su propio módulo convertidor XL4015 ajustado a
+\SI{6}{\volt} / \SI{5}{\ampere} (capacidad total de diseño
+\SI{10}{\ampere}), conectado por borneras, con capacitor \textit{bulk} de
+\SI{470}{\micro\farad} y desacoplo de \SI{100}{\nano\farad} junto a la
+bornera de cada servo. Separar la potencia de los servos del riel lógico
+evita que los picos de corriente de arranque o bloqueo de un servo
+reinicien al microcontrolador, y usar dos convertidores reparte calor y
+aisla fallas: si un canal cae, el otro sigue vivo. El cableado estándar del
+MG995 es naranja = PWM, rojo = VCC y café = GND; antes de energizar debe
+verificarse que el servo exacto comprado admite el riel de \SI{6}{\volt}.
+
+\subsection{Sensor Sharp directo al PLC}
+
+El sensor de altura Sharp GP2Y0A21YK0F recibe \SI{5}{\volt} y tierra desde la
+PCB, con desacoplo local, pero su salida analógica \texttt{SHARP\_AI0} sale
+por bornera \textbf{directamente a la entrada analógica AI0 del PLC}, sin
+pasar por el ADC del STM32. La altura es una variable del proceso que el PLC
+debe supervisar en su secuencia; rutearla por el microcontrolador solo
+agregaría latencia y un punto de falla. Esta salida externa produce el único
+\textit{warning} esperado del ERC (\texttt{isolated\_pin\_label}), documentado
+como tal y no maquillado. La referencia analógica se cierra llevando la
+tierra de la PCB al retorno 2M del PLC con par trenzado.
+
+Queda además una reserva I2C1 (conector J16 con pull-ups de
+\SI{4.7}{\kilo\ohm}) para un futuro sensor de distancia VL53L0X, que no forma
+parte del diseño principal.
+
+\subsection{Alimentación y protecciones}
+
+La entrada general es de \SI{24}{\volt} DC por bornera, protegida en cadena:
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Fusible lento F1 de \SI{4}{\ampere}} (5$\times$20~mm) en
+        serie con la entrada.
+  \item \textbf{Diodo Schottky D3} contra polaridad inversa.
+  \item \textbf{TVS D4 P6KE30A} unidireccional (DO-15, cátodo a
+        \SI{24}{\volt}) contra transitorios; válido mientras la fuente
+        regulada de \SI{24}{\volt} no supere $\approx$\SI{25.6}{\volt}.
+  \item \textbf{Ferrita FB1 Laird 28L0138-40R-10} axial
+        (\SI{135}{\ohm} a \SI{100}{\mega\hertz}, \SI{5}{\ampere}) como
+        filtro de ruido de alta frecuencia. Ojo: FB1 es la ferrita; el
+        fusible es F1.
+  \item Capacitores de filtro y desacoplo a la entrada.
+\end{enumerate}
+
+De ahí, los rieles se generan con módulos convertidores comerciales
+conectados por borneras ---un LM2596 para \SI{5}{\volt}/\SI{3}{\ampere} y
+dos XL4015 para los servos--- en lugar de convertidores discretos diseñados
+en la PCB. Para una sola placa (o unas pocas), el módulo comercial es más
+barato que el chip, el inductor, el diodo, los capacitores, el área de PCB y
+la disipación que exigiría el diseño discreto, y además es reemplazable. El
+riel lógico de \SI{3.3}{\volt} sí se genera en la PCB con un AMS1117-3.3
+(SOT-223) con vertido de cobre para disipación, y la ESP32-S3 usa su propio
+regulador de \SI{3.3}{\volt} alimentado desde \SI{5}{\volt}, separado del
+riel lógico para que sus picos de WiFi no perturben al STM32.
+
+El fusible de \SI{4}{\ampere} se verificó por cálculo: con ambos MG995
+bloqueados a \SI{2.5}{\ampere} cada uno más la lógica, la corriente de
+entrada a \SI{24}{\volt} es $\approx$\SI{1.78}{\ampere}; al límite de diseño
+de ambos XL4015, $\approx$\SI{3.25}{\ampere}. El cálculo usa eficiencia de
+\SI{85}{\percent} en los convertidores de servos y \SI{80}{\percent} en el
+de lógica:
+
+\begin{equation}
+  I_{24\mathrm{V}} =
+  \frac{6\,\mathrm{V}\,(I_{\mathrm{stall,S1}}+I_{\mathrm{stall,S2}})}
+       {\eta_{\mathrm{XL4015}}\cdot 24\,\mathrm{V}}
+  + \frac{5\,\mathrm{V}\cdot I_{5\mathrm{V,m\acute{a}x}}}
+         {\eta_{\mathrm{LM2596}}\cdot 24\,\mathrm{V}} .
+  \label{eq:fusible}
+\end{equation}
+
+\subsection{Borneras de campo y criterio híbrido SMD/THT}
+\label{sec:hibrido}
+
+Todo el cableado de campo y potencia entra por \textbf{borneras de tornillo
+KF301 de paso \SI{5.00}{\milli\meter}} (no \SI{5.08}{\milli\meter}) ubicadas
+en los bordes de la placa y accesibles con desarmador. Los cables con
+terminales Dupont y los puentes sueltos hacen falsos contactos, se
+desconectan con la vibración y meten ruido; en un equipo que los estudiantes
+cablearán repetidamente, la bornera de tornillo es la interfaz correcta. Los
+sockets hembra de los microcontroladores son la única excepción, porque ahí
+la conexión es placa contra placa.
+
+El ensamble sigue un criterio \textbf{híbrido SMD/THT} dictado por el taller
+disponible: hay \textit{stencil} pero no horno de reflujo, así que el SMD se
+limita a lo grande, barato y fácil de conseguir ---pasivos y LED en 0805 y el
+AMS1117 en SOT-223, soldables con pistola de calor--- y todo lo demás es THT
+clásico: PC817 DIP, relés, BC337 TO-92, diodos, electrolíticos, sockets y
+borneras. Nada de 0402, 0603, QFN ni pasos finos. El orden de ensamble
+previsto es primero el SMD con \textit{stencil}, después el THT y al final
+los plásticos sensibles al calor.
+
+\subsection{Capas, plano de tierra y vías}
+
+La placa es de \textbf{dos capas}: F.Cu arriba, donde van los componentes, y
+B.Cu abajo, donde quedó el \textbf{plano de tierra GND} (una lámina grande de
+cobre que da retorno de baja impedancia y referencia a las señales), con un
+vertido de \SI{3.3}{\volt} en F.Cu alrededor del AMS1117 para disiparlo. La
+tierra del lado PLC (\texttt{GND\_PLC}) se mantiene aislada del plano,
+respetando la barrera de los optoacopladores, y la zona bajo la antena de la
+ESP32-S3 quedó sin cobre en ambas capas.
+
+Una pista cambia de capa mediante una \textbf{vía}, un barreno metalizado que
+conecta F.Cu con B.Cu: la pista baja por una vía, cruza por debajo de otra
+sin tocarla y sube por otra vía. En el visor 3D de KiCad las pistas de B.Cu se
+dibujan semitransparentes a través de la placa y parecen ``volar'' sobre la
+superficie; en realidad van por la cara inferior.
+
+% =====================================================================
+\section{Mapa de señales y de pines}
+% =====================================================================
+
+\begin{table}[H]
+  \centering\small
+  \caption{Entradas a la PCB: PLC $\rightarrow$ STM32 por optoacopladores
+  PC817 (U2--U5), activas en bajo, \texttt{GND\_PLC} aislado.}
+  \label{tab:entradas}
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    \textbf{Borne} & \textbf{Señal PLC} & \textbf{Función} &
+    \textbf{Pin STM32} \\
+    \midrule
+    J1.1 & Q0.7 & Comando servo 1 (compuerta) & PC0 \\
+    J1.2 & Q1.0 & Comando servo 2 (desviador) & PC1 \\
+    J1.3 & Q1.1 & Observación de RUN adelante al VFD & PC2 \\
+    J1.4 & Q0.1 & Observación de RUN reversa al VFD & PC3 \\
+    J1.5 & 0 V (M) & Retorno aislado \texttt{GND\_PLC} & --- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering\small
+  \caption{Salidas de la PCB: STM32 $\rightarrow$ PLC por relés CH1--CH4
+  (contactos secos NO).}
+  \label{tab:salidas}
+  \begin{tabular}{@{}lllll@{}}
+    \toprule
+    \textbf{Canal} & \textbf{Relé/bornera} & \textbf{Función} &
+    \textbf{Entrada PLC} & \textbf{Pin STM32} \\
+    \midrule
+    CH1 & K1 / J12 & Color bit 0 & I0.6 & PA6 \\
+    CH2 & K2 / J13 & Color bit 1 & I0.7 & PA7 \\
+    CH3 & K3 / J14 & QR válido & I1.0 & PB0 \\
+    CH4 & K4 / J15 & Salud STM32, \textit{fail-safe} & I1.1 (serie con
+    falla VFD) & PB1 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering\small
+  \caption{Mapa de pines del STM32 Nucleo-F401RE asignado en la PCB.
+  PA2/PA3 quedan para el USART2 del ST-LINK, PA5 para el LED LD2, PC13 para
+  el botón de usuario y PA13/PA14 para SWD.}
+  \label{tab:pines}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \textbf{Señal} & \textbf{Pin} & \textbf{Función} \\
+    \midrule
+    Entrada PC817 Q0.7 (servo 1) & PC0 & GPIO entrada, activa en bajo \\
+    Entrada PC817 Q1.0 (servo 2) & PC1 & GPIO entrada, activa en bajo \\
+    Entrada PC817 Q1.1 (marcha) & PC2 & GPIO entrada, activa en bajo \\
+    Entrada PC817 Q0.1 (dirección) & PC3 & GPIO entrada, activa en bajo \\
+    Relé CH1 (color bit 0) & PA6 & GPIO salida \\
+    Relé CH2 (color bit 1) & PA7 & GPIO salida \\
+    Relé CH3 (QR válido) & PB0 & GPIO salida \\
+    Relé CH4 (falla/salud) & PB1 & GPIO salida, \textit{fail-safe} \\
+    PWM servo 1 & PB6 & TIM4\_CH1 \\
+    PWM servo 2 & PB7 & TIM4\_CH2 \\
+    UART a ESP32-S3 (TX) & PC6 & USART6\_TX \\
+    UART a ESP32-S3 (RX) & PC7 & USART6\_RX \\
+    LED de actividad & PB5 & GPIO salida \\
+    I2C futuro VL53L0X (SCL) & PB8 & I2C1\_SCL, opcional \\
+    I2C futuro VL53L0X (SDA) & PB9 & I2C1\_SDA, opcional \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+El enlace con la ESP32-S3 va cruzado (PC6 $\rightarrow$ GPIO18 y GPIO17
+$\rightarrow$ PC7) usando su UART1, para no colisionar con el convertidor
+USB--serie del devkit. En el PLC, el conteo de E/S queda en 11/14 entradas
+digitales sin botonera (14/14 con botonera de cuatro funciones), 9/10 salidas
+con VFD (10/10 si se usa habilitación separada) y 1/2 entradas analógicas
+(AI0 para el Sharp).
+
+% =====================================================================
+\section{Esquemático, layout y render}
+% =====================================================================
+
+El diseño se capturó por bloques en KiCad~10: alimentación y protecciones,
+STM32, entradas PC817, etapa de relés, servos, sensor Sharp, ESP32-S3 e
+indicación LED, más la reserva I2C. La Figura~\ref{fig:esquematico} muestra
+el esquemático completo en su estado final, con las variantes ya definidas
+(TVS P6KE30A y ferrita Laird).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\textwidth]{esquematico-pcb-interfaz.png}
+  \caption{Esquemático completo de \texttt{pcb-interfaz} (KiCad 10.0.8),
+  exportado del proyecto final.}
+  \label{fig:esquematico}
+\end{figure}
+
+El layout (Figura~\ref{fig:layout}) acomoda los 93 \textit{footprints}
+(89 componentes físicos más 4 barrenos de fijación M3) en
+\SI{192}{\milli\meter}~$\times$~\SI{138}{\milli\meter}: borneras en los
+bordes, optoacopladores junto a su bornera de entrada con la barrera de
+aislamiento marcada, sockets de la Nucleo al centro con acceso libre al USB
+del ST-LINK, ESP32-S3 con su \textit{keepout} de antena, relés a la derecha
+junto a sus borneras de salida y la zona de potencia (fusible, protecciones
+y borneras de módulos) abajo. En la esquina libre junto a los relés se agregó,
+a petición del autor, un logotipo en serigrafía monocroma en
+\textit{lineart} de \SI{22}{\milli\meter}~$\times$~\SI{24.4}{\milli\meter},
+sin tapar pads, pistas ni textos.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{layout-pcb-interfaz.png}
+  \caption{Layout Rev.~1.3: capa F.Cu y serigrafía superior
+  (\SI{192}{\milli\meter}~$\times$~\SI{138}{\milli\meter}, dos capas,
+  cobre de 1~oz).}
+  \label{fig:layout}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{render-3d-pcb-interfaz.png}
+  \caption{Render 3D de la tarjeta con modelos STEP oficiales de KiCad
+  (sockets PinSocket, borneras tipo Phoenix MKDS como equivalente visual de
+  las KF301-5.0 y axial para la ferrita FB1), sockets alineados con sus pads
+  y logotipo en serigrafía junto a K4.}
+  \label{fig:render}
+\end{figure}
+
+% =====================================================================
+\section{Cálculo de ancho de pista y espaciado}
+% =====================================================================
+
+\subsection{Normativa aplicada}
+
+El dimensionamiento de pistas se hizo con la normativa \textbf{IPC-2221}
+\cite{ipc2221}, en concreto:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{IPC-2221 \S6.2} para el ancho de pista por corriente, con la
+        fórmula empírica
+        \begin{equation}
+          I = k\,\Delta T^{0.44}\,A^{0.725},
+          \label{eq:ipc}
+        \end{equation}
+        donde $I$ es la corriente en amperes, $\Delta T$ el incremento de
+        temperatura admisible en \si{\degreeCelsius}, $A$ el área de la
+        sección de cobre en mil$^2$ y $k=0.048$ para capas externas
+        ($k=0.024$ para capas internas).
+  \item \textbf{IPC-2221B, Tabla 6-1} para el espaciado mínimo entre
+        conductores según tensión: para \SIrange{0}{15}{\volt} y
+        \SIrange{16}{30}{\volt}, la columna B2 (conductores externos sin
+        recubrir) pide \SI{0.10}{\milli\meter} y la columna A6 (terminales
+        sin recubrir, \SIrange{16}{30}{\volt}) pide
+        \SI{0.25}{\milli\meter}.
+\end{itemize}
+
+Parámetros de cálculo: cobre de 1~oz (\SI{35}{\micro\meter} =
+1.378~mil), $\Delta T = \SI{10}{\degreeCelsius}$ y capas externas
+(F.Cu/B.Cu), que es donde van todas las pistas de esta tarjeta de dos capas.
+
+Despejando el área de la Ecuación~\eqref{eq:ipc},
+$A = \left(I/(k\,\Delta T^{0.44})\right)^{1/0.725}$, y dividiendo entre el
+espesor del cobre se obtiene el ancho mínimo. Como referencia rápida con
+estos parámetros: \SI{1}{\ampere} $\approx$ \SI{0.30}{\milli\meter},
+\SI{1.78}{\ampere} $\approx$ \SI{0.67}{\milli\meter} y
+\SI{2.5}{\ampere} $\approx$ \SI{1.06}{\milli\meter}.
+
+\subsection{Valores por clase de red}
+
+Las redes se agruparon en clases con ancho y espaciado propios, guardadas en
+el proyecto KiCad y verificadas por el DRC. En todos los casos el ancho
+aplicado supera el mínimo calculado y el espaciado supera el mínimo de la
+Tabla 6-1 para $\leq$\SI{30}{\volt}.
+
+\begin{table}[H]
+  \centering\small
+  \caption{Ancho y espaciado de pista por clase de red (IPC-2221 \S6.2,
+  cobre 1~oz, $\Delta T=\SI{10}{\degreeCelsius}$, capa externa;
+  espaciado según IPC-2221B Tabla 6-1).}
+  \label{tab:pistas}
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    \textbf{Clase / redes} & \textbf{Corriente} &
+    \textbf{Calculado} & \textbf{Aplicado} & \textbf{Espaciado} \\
+    \midrule
+    PWR24 (+24V) & \SI{3.25}{\ampere} & \SI{1.53}{\milli\meter} &
+    \SI{1.8}{\milli\meter} & \SI{0.30}{\milli\meter} \\
+    SERVO (+6V servos) & \SI{2.5}{\ampere} & \SI{1.06}{\milli\meter} &
+    \SI{1.5}{\milli\meter} & \SI{0.25}{\milli\meter} \\
+    PWR5 (+5V) & \SI{1.2}{\ampere} & \SI{0.39}{\milli\meter} &
+    \SI{0.6}{\milli\meter} & \SI{0.20}{\milli\meter} \\
+    PWR3V3 (+3V3, ESP\_3V3) & \SI{0.6}{\ampere} pico &
+    \SI{0.15}{\milli\meter} & \SI{0.4}{\milli\meter} &
+    \SI{0.20}{\milli\meter} \\
+    GND (retorno) & servos/lógica & --- (plano B.Cu) &
+    \SI{1.0}{\milli\meter} + plano & \SI{0.20}{\milli\meter} \\
+    PLC24 (entradas 24 V) & $\approx$\SI{7}{\milli\ampere} &
+    despreciable & \SI{0.4}{\milli\meter} & \SI{0.30}{\milli\meter} \\
+    Default (lógica/PWM/UART) & $\leq$\SI{0.1}{\ampere} &
+    \SI{0.013}{\milli\meter} & \SI{0.25}{\milli\meter} &
+    \SI{0.20}{\milli\meter} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Cómo replicar el cálculo en KiCad}
+
+La evidencia es reproducible con la calculadora integrada de KiCad:
+\textbf{PCB Calculator $\rightarrow$ Track Width}. Se introduce la corriente
+de diseño de la clase, $\Delta T=\SI{10}{\degreeCelsius}$, espesor de cobre
+\SI{35}{\micro\meter} (1~oz) y capa externa; el ancho resultante coincide
+con la Ecuación~\eqref{eq:ipc} y con la columna ``Calculado'' de la
+Tabla~\ref{tab:pistas}. El espaciado se contrasta contra la Tabla 6-1 de
+IPC-2221B para el rango de tensión de la red.
+
+% =====================================================================
+\section{Componentes y variantes definidas para compra}
+% =====================================================================
+
+La tarjeta lleva 89 componentes físicos. Las variantes críticas se definieron
+con medidas estándar de fabricante para poder comprar exactamente esas
+versiones; antes de fabricar debe cotejarse físicamente que lo comprado
+coincide con lo definido:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{ESP32-S3-DevKitC-1} oficial o clon mecánicamente idéntico:
+        \SI{25.4}{\milli\meter}~$\times$~\SI{62.74}{\milli\meter},
+        headers $2\times22$, paso \SI{2.54}{\milli\meter}, filas separadas
+        \SI{22.86}{\milli\meter}, margen de antena libre de
+        \SI{8.00}{\milli\meter}.
+  \item \textbf{Sockets Nucleo CN7--CN10:} $2\times19$, paso
+        \SI{2.54}{\milli\meter}, separación entre conectores
+        \SI{60.96}{\milli\meter}.
+  \item \textbf{Relés SRD-05VDC-SL-C:} $\approx$\SI{19}{\milli\meter}~$\times$
+        \SI{15.5}{\milli\meter}~$\times$~\SI{15.3}{\milli\meter}, bobina de
+        \SI{5}{\volt}/\SI{70}{\ohm} ($\approx$\SI{71}{\milli\ampere}),
+        \textit{footprint} SPDT Form~C.
+  \item \textbf{Borneras KF301-5.0:} paso \SI{5.00}{\milli\meter}, taladro
+        \SI{1.2}{\milli\meter}, de 2, 3 y 5 posiciones según el esquemático.
+  \item \textbf{TVS D4 P6KE30A} unidireccional DO-15, cátodo a
+        \SI{24}{\volt}; fuente regulada de \SI{24}{\volt} con máximo
+        $\approx$\SI{25.6}{\volt}.
+  \item \textbf{Ferrita FB1 Laird 28L0138-40R-10} axial,
+        \SI{135}{\ohm} a \SI{100}{\mega\hertz}, \SI{5}{\ampere},
+        $R_{DC}$=\SI{10}{\milli\ohm}, cuerpo
+        \SI{8.89}{\milli\meter}~$\times$~$\varnothing$\SI{3.51}{\milli\meter}.
+  \item \textbf{Fusible F1} lento de \SI{4}{\ampere}, verificado por cálculo
+        (Ecuación~\eqref{eq:fusible}).
+\end{itemize}
+
+\begin{longtable}{@{}p{2.5cm}cp{4.6cm}p{5.2cm}@{}}
+  \caption{Lista de materiales (BOM) de \texttt{pcb-interfaz}.}
+  \label{tab:bom}\\
+  \toprule
+  \textbf{Referencia} & \textbf{Cant.} & \textbf{Valor / parte} &
+  \textbf{Encapsulado y notas} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Referencia} & \textbf{Cant.} & \textbf{Valor / parte} &
+  \textbf{Encapsulado y notas} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  C1, C2, C3, C6, C7, C9, C11, C12, C14 & 9 & \SI{100}{\nano\farad} &
+    SMD 0805, desacoplo cerámico X7R \\
+  C4, C8, C13, C15 & 4 & \SI{10}{\micro\farad} &
+    SMD 0805, desacoplo X5R/X7R \\
+  C5 & 1 & \SI{100}{\micro\farad}/\SI{50}{\volt} &
+    THT radial $\varnothing$\SI{8}{\milli\meter}, filtro de entrada
+    (\provisional) \\
+  C10 & 1 & \SI{22}{\micro\farad} &
+    THT radial, estabilidad del AMS1117 (verificar ESR) \\
+  C16, C17 & 2 & \SI{470}{\micro\farad}/\SI{16}{\volt} &
+    THT radial, \textit{bulk} de rieles de servos (\provisional) \\
+  D1, D2, D6, D8, D10, D12, D13 & 7 & LED &
+    SMD 0805, indicadores con \SI{330}{\ohm} \\
+  D3 & 1 & Schottky tipo SB560 &
+    THT, polaridad inversa $\geq$\SI{5}{\ampere} (\provisional) \\
+  D4 & 1 & P6KE30A & THT DO-15, TVS de entrada \\
+  D5, D7, D9, D11 & 4 & 1N4007 &
+    THT DO-41, \textit{flyback} de bobinas K1--K4 \\
+  F1 & 1 & Fusible lento \SI{4}{\ampere} &
+    Portafusible 5$\times$20~mm \\
+  FB1 & 1 & Laird 28L0138-40R-10 &
+    THT axial, ferrita de entrada (no es el fusible) \\
+  J1 & 1 & Entradas PLC \SI{24}{\volt} &
+    Bornera KF301-5.0 de 5 posiciones \\
+  J2, J3 & 2 & Servos MG995 &
+    Bornera KF301-5.0 de 3 posiciones (PWM/+6V/GND) \\
+  J4 & 1 & Sensor Sharp &
+    Bornera KF301-5.0 de 3 posiciones (+5V/GND/SHARP\_AI0) \\
+  J5, J6, J7 & 3 & Entrada \SI{24}{\volt} y módulo LM2596 &
+    Bornera KF301-5.0 de 2 posiciones \\
+  J8--J11 & 4 & Módulos XL4015 &
+    Bornera KF301-5.0 de 2 posiciones \\
+  J12--J15 & 4 & Contactos CH1--CH4 &
+    Bornera KF301-5.0 de 2 posiciones (COM/NO) \\
+  J16 & 1 & Reserva I2C VL53L0X &
+    Socket $1\times4$, paso \SI{2.54}{\milli\meter} \\
+  J17, J18 & 2 & Sockets Nucleo CN7/CN10 &
+    Socket hembra $2\times19$, paso \SI{2.54}{\milli\meter} \\
+  K1--K4 & 4 & SRD-05VDC-SL-C &
+    Relé THT SPDT Form~C, bobina \SI{5}{\volt} \\
+  Q1--Q4 & 4 & BC337 & THT TO-92, driver de bobinas \\
+  R1--R4 & 4 & \SI{3.3}{\kilo\ohm} &
+    SMD 0805, limitadoras de PC817 \\
+  R5--R8 & 4 & \SI{10}{\kilo\ohm} &
+    SMD 0805, pull-ups de PC817 \\
+  R22--R25 & 4 & \SI{10}{\kilo\ohm} &
+    SMD 0805, pull-downs base--emisor de Q1--Q4 \\
+  R9, R10, R12, R14, R16, R18, R19 & 7 & \SI{330}{\ohm} &
+    SMD 0805, resistencias de LED \\
+  R11, R13, R15, R17 & 4 & \SI{1}{\kilo\ohm} &
+    SMD 0805, resistencias de base \\
+  R20, R21 & 2 & \SI{4.7}{\kilo\ohm} &
+    SMD 0805, pull-ups I2C1 \\
+  U2--U5 & 4 & PC817 & THT DIP-4, optoacopladores \\
+  U6 & 1 & AMS1117-3.3 & SMD SOT-223, LDO de \SI{3.3}{\volt} \\
+  U7 & 1 & ESP32-S3-DevKitC-1 &
+    Socket $2\times22$, antena libre \\
+  PCB & 1 & \SI{192}{\milli\meter}~$\times$~\SI{138}{\milli\meter},
+    2 capas, 1~oz & Gerbers generados; DRC 0 \\
+\end{longtable}
+
+Fuera de la PCB, conectados por borneras o en el gabinete, van además: el
+módulo LM2596 (\SI{5}{\volt}/\SI{3}{\ampere}), los dos módulos XL4015
+(\SI{6}{\volt}/\SI{5}{\ampere} cada uno), la Nucleo-F401RE, la
+ESP32-S3-DevKitC-1, los servos MG995, el sensor Sharp, el PLC, la HMI, el
+VFD y el motor.
+
+% =====================================================================
+\section{Verificación: ERC, DRC y Gerbers}
+% =====================================================================
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{ERC (KiCad 10.0.8):} 0~errores y 1~\textit{warning}
+        esperado, \texttt{isolated\_pin\_label} en \texttt{SHARP\_AI0},
+        porque esa señal sale de la PCB directo a AI0 del PLC sin entrar a
+        otro bloque. No se duplicó un borne solo para silenciar el ERC; el
+        \textit{warning} está documentado.
+  \item \textbf{DRC (KiCad 10.0.8, \textit{severity-all}, zonas
+        rellenadas):} 0~violaciones, 0~pads sin conectar y 0~errores de
+        \textit{footprint}, verificado de nuevo tras agregar los modelos 3D,
+        el logotipo en serigrafía y la corrección de alineación de sockets.
+  \item \textbf{Gerbers y taladrado} generados en la carpeta
+        \texttt{gerbers/} del repositorio (F/B Cu, máscaras, pasta superior,
+        serigrafía superior, contorno, archivo de trabajo y \texttt{.drl}).
+  \item \textbf{Modelos 3D} STEP oficiales de la librería KiCad
+        \texttt{kicad-packages3D} para sockets y borneras (equivalente
+        visual Phoenix MKDS paso \SI{5.00}{\milli\meter} para las KF301) y
+        axial aproximado para FB1, sin tocar pads, redes ni ruteo. La
+        alineación de los sockets de la Nucleo se corrigió con un offset 3D
+        de \SI{2.54}{\milli\meter}; era solo el modelo, los pads siempre
+        estuvieron bien.
+\end{itemize}
+
+\subsection{Pendientes físicos antes de fabricar}
+
+El diseño está cerrado en el repositorio, pero \textbf{no debe mandarse a
+fabricar} hasta cerrar estos pendientes físicos:
+
+\begin{enumerate}[leftmargin=*]
+  \item Cotejar físicamente las variantes compradas contra las definidas
+        (ESP32-S3-DevKitC-1, sockets Morpho, relés SRD, borneras KF301-5.0,
+        P6KE30A, ferrita Laird, portafusible, módulos LM2596/XL4015,
+        electrolíticos y demás THT).
+  \item Verificar la fuente real de \SI{24}{\volt} contra el límite del
+        P6KE30A ($\approx$\SI{25.6}{\volt} máximo); si lo supera, revisar la
+        selección del TVS.
+  \item Verificar el rango de \SI{6}{\volt} del MG995 exacto comprado antes
+        de energizar los servos, y medir su corriente de bloqueo real.
+  \item Implementar en firmware el watchdog y la lógica de CH4
+        (energizar solo con sistema sano); el hardware ya trae los
+        pull-downs.
+  \item Ejecutar el arnés externo PLC/VFD/Sharp según la documentación
+        (comunes CH1--CH4, referencia AI0, RUN/\textit{preset}/falla del
+        VFD, paro por hardware y común DICOM del VFD si aplica).
+\end{enumerate}
+
+% =====================================================================
+\section{Cronología del trabajo}
+% =====================================================================
+
+La Figura~\ref{fig:gantt} resume la cronología del trabajo del sistema
+embebido y de la PCB, desde el miércoles 23 de septiembre de 2026 hasta el
+9 de diciembre de 2026, fecha en que el diseño quedó terminado y documentado.
+Las fases iniciales corresponden a la definición del proyecto y de la
+arquitectura dentro del trabajo terminal; los hitos finales (captura del
+esquemático, confirmación del motor trifásico, layout, DRC, Gerbers, modelos
+3D y documentación) están fechados en el repositorio.
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{ganttchart}[
+      time slot format=isodate,
+      time slot unit=day,
+      x unit=0.20cm,
+      y unit title=0.7cm,
+      y unit chart=0.85cm,
+      title height=1,
+      bar height=0.5,
+      bar label font=\small,
+      title label font=\small\bfseries,
+      group label font=\small\bfseries,
+      milestone label font=\small,
+      bar/.append style={fill=blue!45},
+      group/.append style={fill=gray!35},
+      milestone/.append style={fill=red!70},
+      vgrid={*7{draw=none}, dotted},
+      today=2026-12-09,
+      today label=Hoy,
+      today rule/.style={draw=red, dashed}
+    ]{2026-09-23}{2026-12-09}
+    \gantttitle{septiembre}{8}\gantttitle{octubre}{31}%
+    \gantttitle{noviembre}{30}\gantttitle{diciembre}{9} \\
+    \ganttgroup{Definición y arquitectura}{2026-09-23}{2026-11-15} \\
+    \ganttbar{Contexto TT y requerimientos}{2026-09-23}{2026-10-18} \\
+    \ganttbar{Arquitectura PLC + embebido}{2026-10-12}{2026-11-15} \\
+    \ganttgroup{Diseño del sistema embebido}{2026-11-01}{2026-12-07} \\
+    \ganttbar{Selección de componentes}{2026-11-01}{2026-12-03} \\
+    \ganttbar{Alineación embebido--extenso}{2026-12-03}{2026-12-03} \\
+    \ganttbar{Especificación de la PCB}{2026-12-03}{2026-12-07} \\
+    \ganttbar{Práctica KiCad y captura esquemático}{2026-12-07}{2026-12-07} \\
+    \ganttgroup{Cierre de diseño PCB}{2026-12-08}{2026-12-09} \\
+    \ganttbar{Motor trifásico + VFD, variantes}{2026-12-08}{2026-12-08} \\
+    \ganttbar{Layout, DRC 0 y Gerbers}{2026-12-08}{2026-12-08} \\
+    \ganttbar{Modelos 3D, logo y docs}{2026-12-08}{2026-12-09} \\
+    \ganttmilestone{Diseño terminado}{2026-12-09}
+  \end{ganttchart}}
+  \caption{Diagrama de Gantt del trabajo del sistema embebido y de la PCB
+  \texttt{pcb-interfaz}, del 23 de septiembre al 9 de diciembre de 2026.}
+  \label{fig:gantt}
+\end{figure}
+
+% =====================================================================
+\section{Conclusiones}
+% =====================================================================
+
+La \texttt{pcb-interfaz} quedó como una tarjeta de interfaz de baja tensión
+que separa con claridad tres mundos: el industrial de \SI{24}{\volt} del PLC
+(aislado por optoacopladores y contactos secos), el lógico de
+\SI{3.3}{\volt}/\SI{5}{\volt} del STM32 y la ESP32-S3 (en sockets
+reemplazables) y el de potencia de los servos (convertidores dedicados por
+bornera), dejando la potencia del motor trifásico completamente fuera, en el
+gabinete con su VFD. Las decisiones que más pesan en el resultado son la
+jerarquía PLC--microcontrolador, el canal CH4 \textit{fail-safe} con
+watchdog y pull-downs, las borneras de campo, el criterio híbrido SMD/THT
+pensado para el taller real y el dimensionamiento de pistas con normativa
+IPC-2221/IPC-2221B verificable en la calculadora de KiCad.
+
+El diseño cerró en KiCad~10 con ERC de 0~errores (1~\textit{warning}
+esperado y documentado), DRC de 0~violaciones y Gerbers generados. Lo que
+resta no es diseño sino verificación física: cotejar las variantes compradas
+y la fuente de \SI{24}{\volt} antes de fabricar, implementar el firmware con
+su watchdog y cablear el arnés externo según lo documentado.
+
+% =====================================================================
+\begin{thebibliography}{9}
+
+\bibitem{ipc2221}
+IPC, \textit{IPC-2221: Generic Standard on Printed Board Design}, Association
+Connecting Electronics Industries. Sección 6.2 (ancho de pista por corriente)
+y revisión IPC-2221B, Tabla 6-1 (espaciado entre conductores).
+
+\bibitem{kicad}
+KiCad EDA, \textit{KiCad 10.0.8: Schematic Editor, PCB Editor, PCB Calculator
+y librerías oficiales \texttt{kicad-packages3D}}.
+\url{https://www.kicad.org}
+
+\bibitem{stm32}
+STMicroelectronics, \textit{STM32F401xD/xE datasheet (DS10086)},
+\textit{Reference Manual RM0368} y \textit{UM1724: STM32 Nucleo-64 boards}
+(alimentación por E5V y puentes JP5/JP1).
+
+\bibitem{esp32}
+Espressif Systems, \textit{ESP32-S3-DevKitC-1 User Guide} (dimensiones
+\SI{25.4}{\milli\meter}~$\times$~\SI{62.74}{\milli\meter}, headers
+$2\times22$, separación entre filas \SI{22.86}{\milli\meter}).
+
+\bibitem{pc817}
+Sharp, \textit{PC817 Series Photocoupler} (DIP-4), hoja de datos del
+optoacoplador usado en las entradas de \SI{24}{\volt}.
+
+\bibitem{rele}
+Songle, \textit{SRD-05VDC-SL-C Relay} (bobina de \SI{5}{\volt},
+$\approx$\SI{70}{\ohm}, contacto SPDT Form~C), hoja de datos.
+
+\bibitem{sharp}
+Sharp, \textit{GP2Y0A21YK0F Distance Measuring Sensor}, hoja de datos del
+sensor analógico de altura.
+
+\bibitem{laird}
+Laird Technologies, \textit{28L0138-40R-10 Ferrite Bead}
+(\SI{135}{\ohm} a \SI{100}{\mega\hertz}, \SI{5}{\ampere}), hoja de datos.
+
+\bibitem{repo}
+Repositorio del proyecto,
+\texttt{victor22-te/Proyecto-de-sistemas-embebidos-TT}: proyecto KiCad
+\texttt{pcb-interfaz}, README de especificación, documentación de la PCB,
+BOM, reporte DRC y Gerbers.
+
+\end{thebibliography}
+
+\end{document}
