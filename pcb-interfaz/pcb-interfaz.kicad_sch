@@ -8046,6 +8046,178 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Device:D_Zener"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "D"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "D_Zener"
+				(at 0 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Zener diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "TO-???* *_Diode_* *SingleDiode* D_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "D_Zener_0_1"
+				(polyline
+					(pts
+						(xy -1.27 -1.27)
+						(xy -1.27 1.27)
+						(xy -0.762 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 0)
+						(xy -1.27 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 -1.27)
+						(xy 1.27 1.27)
+						(xy -1.27 0)
+						(xy 1.27 -1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "D_Zener_1_1"
+				(pin passive line
+					(at -3.81 0 0)
+					(length 2.54)
+					(name "K"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 3.81 0 180)
+					(length 2.54)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 	)
 	(junction
 		(at 303.53 50.8)
@@ -10755,7 +10927,7 @@
 		)
 		(uuid "9d4e726f-4565-4123-b6db-fee90c4265ae")
 	)
-	(text "BLOQUE 7: ESP32-S3-DevKitC-1 PROV [SOCKET, ANTENA LIBRE, UART1 GPIO17/18]"
+	(text "BLOQUE 7: ESP32-S3-DevKitC-1 [25.4x62.74mm, 2x22, ANTENA LIBRE]"
 		(at 149.86 193.04 0)
 		(effects
 			(font
@@ -10766,7 +10938,7 @@
 		)
 		(uuid "a69a5cf8-1d5f-49fb-b054-84a3a63b24b6")
 	)
-	(text "BLOQUE 4: RELES CH1-CH4 [SRD-05VDC-SL-C PROV, BC337+1k+10k B-E, CH4=FALLA FAIL-SAFE NO]"
+	(text "BLOQUE 4: RELES CH1-CH4 [SRD-05VDC-SL-C 5V/70R, BC337+1k+10k B-E, CH4=FAIL-SAFE NO]"
 		(at 279.4 20.32 0)
 		(effects
 			(font
@@ -10787,7 +10959,7 @@
 		)
 		(uuid "b47d19e2-5c81-4f39-9a14-2c68e0f173b5")
 	)
-	(text "BLOQUE 1: ALIMENTACION 24V DC -> +5V (LM2596), +3V3 (AMS1117), +6V SERVOS (2x XL4015 5A) [TVS/FERRITA/KF301 P5.0mm PROV]"
+	(text "BLOQUE 1: ALIMENTACION 24V DC -> +5V (LM2596), +3V3 (AMS1117), +6V SERVOS (2x XL4015 5A) [F1=T4A, D4=P6KE30A, FB1=28L0138-40R-10]"
 		(at 17.78 180.34 0)
 		(effects
 			(font
@@ -10809,7 +10981,7 @@
 		)
 		(uuid "09e7d6bb-15f2-492c-9404-e3857343b009")
 	)
-	(text "BLOQUE 2: NUCLEO-F401RE (2x SOCKET 2x19 PROV: J17=CN7, J18=CN10)\n[E5V=+5V, JP5=E5V, JP1=OFF | SEPARACION CN7-CN10 PENDIENTE DE MEDIR]"
+	(text "BLOQUE 2: NUCLEO-F401RE (2x SOCKET 2x19: J17=CN7, J18=CN10)\n[E5V=+5V, JP5=E5V, JP1=OFF | PLANO OFICIAL ST UM1724: dX=60.96mm]"
 		(at 107.95 71.12 0)
 		(effects
 			(font
@@ -12859,7 +13031,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "SRD-05VDC-SL-C_PROV"
+		(property "Value" "SRD-05VDC-SL-C"
 			(at 367.03 148.59 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12903,7 +13075,7 @@
 				)
 			)
 		)
-		(property "Estado" "PROVISIONAL — Verificar footprint, pinout NO/NC y corriente de bobina (~71mA @5V) contra rele SRD-05VDC-SL-C comprado"
+		(property "Estado" "VARIANTE DEFINIDA PARA COMPRA — SRD-05VDC-SL-C (5V, 70 ohm, ~19x15.5x15.3mm, SPDT Form C)"
 			(at 355.6 149.86 0)
 			(hide yes)
 			(show_name no)
@@ -12939,7 +13111,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "Estado_Footprint" "DEFINIDO PARA COMPRA — Relay_THT:Relay_SPDT_SANYOU_SRD_Series_Form_C"
+			(at 355.6 149.86 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:R")
 		(at 53.34 67.31 90)
@@ -13048,7 +13229,7 @@
 				)
 			)
 		)
-		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal"
+		(property "Footprint" "pcb_interfaz:KF301-5.0_1x02_P5.00mm_D1.2mm"
 			(at 25.4 195.58 0)
 			(hide yes)
 			(show_name no)
@@ -13108,7 +13289,25 @@
 				)
 			)
 		)
-	)
+	
+		(property "Estado" "VARIANTE DEFINIDA PARA COMPRA — KF301-5.0 2 posiciones, paso 5.00mm, agujero 1.2mm"
+			(at 25.4 195.58 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Estado_Footprint" "DEFINIDO PARA COMPRA — KF301-5.0_1x02_P5.00mm_D1.2mm"
+			(at 25.4 195.58 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:Fuse")
 		(at 48.26 198.12 90)
@@ -13171,7 +13370,7 @@
 				)
 			)
 		)
-		(property "Estado" "PROVISIONAL — Verificar portafusible/fusible lento 4 A real antes de layout"
+		(property "Estado" "VARIANTE DEFINIDA PARA COMPRA — Fusible lento 4 A (verificado: 1.78 A bloqueo MG995 / 3.25 A tope XL4015)"
 			(at 48.26 198.12 0)
 			(hide yes)
 			(show_name no)
@@ -13182,7 +13381,7 @@
 				)
 			)
 		)
-		(property "Estado_Footprint" "PROVISIONAL portafusible 5x20mm THT — Verificar dimensiones contra portafusible comprado"
+		(property "Estado_Footprint" "VARIANTE DEFINIDA — Portafusible 5x20mm tipo PTF78 paso 22.5mm (comprar variante compatible)"
 			(at 48.26 198.12 0)
 			(hide yes)
 			(effects
@@ -13227,7 +13426,7 @@
 				)
 			)
 		)
-		(property "Value" "ESP32-S3-DevKitC-1_PROV"
+		(property "Value" "ESP32-S3-DevKitC-1"
 			(at 205.74 262.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13237,7 +13436,7 @@
 				)
 			)
 		)
-		(property "Footprint" "pcb_interfaz_prov:ESP32-S3-DevKitC-1_2x22_Socket_PROV"
+		(property "Footprint" "pcb_interfaz:ESP32-S3-DevKitC-1_2x22_P2.54mm_W22.86mm"
 			(at 205.74 231.14 0)
 			(hide yes)
 			(show_name no)
@@ -13270,7 +13469,7 @@
 				)
 			)
 		)
-		(property "Estado" "PROVISIONAL — ESP32-S3-DevKitC-1 en socket hembra con antena libre. Verificar pinout, ancho entre filas y dimensiones fisicas contra devkit real antes de layout"
+		(property "Estado" "VARIANTE DEFINIDA PARA COMPRA — ESP32-S3-DevKitC-1 oficial/clon identico (25.4x62.74mm, 2x22, P2.54mm, W22.86mm, antena libre)"
 			(at 205.74 231.14 0)
 			(hide yes)
 			(show_name no)
@@ -13281,7 +13480,7 @@
 				)
 			)
 		)
-		(property "Estado_Footprint" "PROVISIONAL socket 2x22 P2.54mm ancho 22.86mm antena libre — Medir devkit real antes de layout"
+		(property "Estado_Footprint" "DEFINIDO PARA COMPRA — ESP32-S3-DevKitC-1_2x22_P2.54mm_W22.86mm"
 			(at 205.74 231.14 0)
 			(hide yes)
 			(effects
@@ -13462,7 +13661,7 @@
 				)
 			)
 		)
-		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal"
+		(property "Footprint" "pcb_interfaz:KF301-5.0_1x02_P5.00mm_D1.2mm"
 			(at 25.4 231.14 0)
 			(hide yes)
 			(show_name no)
@@ -13522,7 +13721,25 @@
 				)
 			)
 		)
-	)
+	
+		(property "Estado" "VARIANTE DEFINIDA PARA COMPRA — KF301-5.0 2 posiciones, paso 5.00mm, agujero 1.2mm"
+			(at 25.4 231.14 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Estado_Footprint" "DEFINIDO PARA COMPRA — KF301-5.0_1x02_P5.00mm_D1.2mm"
+			(at 25.4 231.14 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:FerriteBead")
 		(at 99.06 198.12 90)
@@ -13542,7 +13759,7 @@
 				)
 			)
 		)
-		(property "Value" "FERRITA_>=3A_PENDIENTE"
+		(property "Value" "Laird_28L0138-40R-10"
 			(at 99.06 194.31 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13552,7 +13769,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Inductor_THT:L_Axial_L9.5mm_D4.0mm_P12.70mm_Horizontal_Fastron_SMCC"
+		(property "Footprint" "pcb_interfaz:Laird_28L0138-40R-10_Axial_L8.89mm_D3.51mm_P12.70mm_Horizontal"
 			(at 99.06 198.12 0)
 			(hide yes)
 			(show_name no)
@@ -13574,7 +13791,7 @@
 				)
 			)
 		)
-		(property "Description" "Ferrite bead"
+		(property "Description" "Ferrite bead axial Laird 28L0138-40R-10, 135 ohm @ 100MHz, 5A, Rdc 10mohm, 8.89x3.51mm"
 			(at 99.06 198.12 0)
 			(hide yes)
 			(show_name no)
@@ -13585,7 +13802,7 @@
 				)
 			)
 		)
-		(property "Estado" "PENDIENTE — Verificar ferrita >=3A DC e impedancia @100MHz contra fuente/bucks reales"
+		(property "Estado" "VARIANTE DEFINIDA PARA COMPRA — Laird 28L0138-40R-10 (135R@100MHz, 5A, 10mohm)"
 			(at 99.06 198.12 0)
 			(hide yes)
 			(show_name no)
@@ -13596,7 +13813,7 @@
 				)
 			)
 		)
-		(property "Estado_Footprint" "PENDIENTE axial THT — Seleccionar ferrita >=3A DC e impedancia @100MHz real"
+		(property "Estado_Footprint" "DEFINIDO PARA COMPRA — Cuerpo 8.89x3.51mm, alambre 22AWG 0.64mm, paso 12.70mm"
 			(at 99.06 198.12 0)
 			(hide yes)
 			(effects
@@ -13741,7 +13958,7 @@
 				)
 			)
 		)
-		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal"
+		(property "Footprint" "pcb_interfaz:KF301-5.0_1x02_P5.00mm_D1.2mm"
 			(at 402.59 149.86 0)
 			(hide yes)
 			(show_name no)
@@ -13801,10 +14018,28 @@
 				)
 			)
 		)
-	)
+	
+		(property "Estado" "VARIANTE DEFINIDA PARA COMPRA — KF301-5.0 2 posiciones, paso 5.00mm, agujero 1.2mm"
+			(at 402.59 149.86 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Estado_Footprint" "DEFINIDO PARA COMPRA — KF301-5.0_1x02_P5.00mm_D1.2mm"
+			(at 402.59 149.86 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
-		(lib_id "Device:D_TVS")
-		(at 83.82 208.28 90)
+		(lib_id "Device:D_Zener")
+		(at 83.82 208.28 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -13812,7 +14047,7 @@
 		(dnp no)
 		(uuid "1d5f82ba-61df-4192-ba0b-dabd36e7aa55")
 		(property "Reference" "D4"
-			(at 81.28 208.28 0)
+			(at 86.36 208.28 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13821,8 +14056,8 @@
 				)
 			)
 		)
-		(property "Value" "TVS_PENDIENTE"
-			(at 86.36 208.28 0)
+		(property "Value" "P6KE30A"
+			(at 81.28 208.28 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13853,7 +14088,7 @@
 				)
 			)
 		)
-		(property "Description" "Bidirectional transient-voltage-suppression diode"
+		(property "Description" "Unidirectional TVS diode 600W, Vrwm=25.6V, DO-15 (Cathode to +24V_POL)"
 			(at 83.82 208.28 0)
 			(hide yes)
 			(show_name no)
@@ -13864,7 +14099,7 @@
 				)
 			)
 		)
-		(property "Estado" "PENDIENTE — Verificar Vrwm/Vc contra tolerancia real de fuente 24V y Vin_max de bucks"
+		(property "Estado" "VARIANTE DEFINIDA PARA COMPRA — P6KE30A unidireccional DO-15, catodo a +24V_POL"
 			(at 83.82 208.28 0)
 			(hide yes)
 			(show_name no)
@@ -13875,7 +14110,7 @@
 				)
 			)
 		)
-		(property "Estado_Footprint" "PENDIENTE DO-15 THT — Seleccionar TVS segun tolerancia fuente 24V y Vin_max bucks"
+		(property "Estado_Footprint" "DEFINIDO PARA COMPRA — Diode_THT:D_DO-15_P12.70mm_Horizontal"
 			(at 83.82 208.28 0)
 			(hide yes)
 			(effects
@@ -14020,7 +14255,7 @@
 				)
 			)
 		)
-		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal"
+		(property "Footprint" "pcb_interfaz:KF301-5.0_1x02_P5.00mm_D1.2mm"
 			(at 55.88 231.14 0)
 			(hide yes)
 			(show_name no)
@@ -14080,7 +14315,25 @@
 				)
 			)
 		)
-	)
+	
+		(property "Estado" "VARIANTE DEFINIDA PARA COMPRA — KF301-5.0 2 posiciones, paso 5.00mm, agujero 1.2mm"
+			(at 55.88 231.14 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Estado_Footprint" "DEFINIDO PARA COMPRA — KF301-5.0_1x02_P5.00mm_D1.2mm"
+			(at 55.88 231.14 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Connector:Screw_Terminal_01x05")
 		(at 25.4 80.01 180)
@@ -14110,7 +14363,7 @@
 				)
 			)
 		)
-		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-5_1x05_P5.00mm_Horizontal"
+		(property "Footprint" "pcb_interfaz:KF301-5.0_1x05_P5.00mm_D1.2mm"
 			(at 25.4 80.01 0)
 			(hide yes)
 			(show_name no)
@@ -14179,7 +14432,25 @@
 				)
 			)
 		)
-	)
+	
+		(property "Estado" "VARIANTE DEFINIDA PARA COMPRA — KF301-5.0 5 posiciones, paso 5.00mm, agujero 1.2mm"
+			(at 25.4 80.01 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Estado_Footprint" "DEFINIDO PARA COMPRA — KF301-5.0_1x05_P5.00mm_D1.2mm"
+			(at 25.4 80.01 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 162.56 208.28 0)
@@ -14290,7 +14561,7 @@
 				)
 			)
 		)
-		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal"
+		(property "Footprint" "pcb_interfaz:KF301-5.0_1x02_P5.00mm_D1.2mm"
 			(at 402.59 43.18 0)
 			(hide yes)
 			(show_name no)
@@ -14350,7 +14621,25 @@
 				)
 			)
 		)
-	)
+	
+		(property "Estado" "VARIANTE DEFINIDA PARA COMPRA — KF301-5.0 2 posiciones, paso 5.00mm, agujero 1.2mm"
+			(at 402.59 43.18 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Estado_Footprint" "DEFINIDO PARA COMPRA — KF301-5.0_1x02_P5.00mm_D1.2mm"
+			(at 402.59 43.18 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Connector:Screw_Terminal_01x03")
 		(at 266.7 106.68 0)
@@ -14380,7 +14669,7 @@
 				)
 			)
 		)
-		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3_1x03_P5.00mm_Horizontal"
+		(property "Footprint" "pcb_interfaz:KF301-5.0_1x03_P5.00mm_D1.2mm"
 			(at 266.7 106.68 0)
 			(hide yes)
 			(show_name no)
@@ -14443,7 +14732,25 @@
 				)
 			)
 		)
-	)
+	
+		(property "Estado" "VARIANTE DEFINIDA PARA COMPRA — KF301-5.0 3 posiciones, paso 5.00mm, agujero 1.2mm"
+			(at 266.7 106.68 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Estado_Footprint" "DEFINIDO PARA COMPRA — KF301-5.0_1x03_P5.00mm_D1.2mm"
+			(at 266.7 106.68 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Transistor_BJT:BC337")
 		(at 312.42 50.8 0)
@@ -15203,7 +15510,7 @@
 				)
 			)
 		)
-		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal"
+		(property "Footprint" "pcb_interfaz:KF301-5.0_1x02_P5.00mm_D1.2mm"
 			(at 402.59 96.52 0)
 			(hide yes)
 			(show_name no)
@@ -15263,7 +15570,25 @@
 				)
 			)
 		)
-	)
+	
+		(property "Estado" "VARIANTE DEFINIDA PARA COMPRA — KF301-5.0 2 posiciones, paso 5.00mm, agujero 1.2mm"
+			(at 402.59 96.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Estado_Footprint" "DEFINIDO PARA COMPRA — KF301-5.0_1x02_P5.00mm_D1.2mm"
+			(at 402.59 96.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:R")
 		(at 238.76 147.32 90)
@@ -15455,7 +15780,7 @@
 				)
 			)
 		)
-		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3_1x03_P5.00mm_Horizontal"
+		(property "Footprint" "pcb_interfaz:KF301-5.0_1x03_P5.00mm_D1.2mm"
 			(at 266.7 45.72 0)
 			(hide yes)
 			(show_name no)
@@ -15518,7 +15843,25 @@
 				)
 			)
 		)
-	)
+	
+		(property "Estado" "VARIANTE DEFINIDA PARA COMPRA — KF301-5.0 3 posiciones, paso 5.00mm, agujero 1.2mm"
+			(at 266.7 45.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Estado_Footprint" "DEFINIDO PARA COMPRA — KF301-5.0_1x03_P5.00mm_D1.2mm"
+			(at 266.7 45.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:R")
 		(at 53.34 36.83 90)
@@ -15717,7 +16060,7 @@
 				)
 			)
 		)
-		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal"
+		(property "Footprint" "pcb_interfaz:KF301-5.0_1x02_P5.00mm_D1.2mm"
 			(at 91.44 264.16 0)
 			(hide yes)
 			(show_name no)
@@ -15777,7 +16120,25 @@
 				)
 			)
 		)
-	)
+	
+		(property "Estado" "VARIANTE DEFINIDA PARA COMPRA — KF301-5.0 2 posiciones, paso 5.00mm, agujero 1.2mm"
+			(at 91.44 264.16 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Estado_Footprint" "DEFINIDO PARA COMPRA — KF301-5.0_1x02_P5.00mm_D1.2mm"
+			(at 91.44 264.16 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:R")
 		(at 325.12 195.58 0)
@@ -16042,7 +16403,7 @@
 				)
 			)
 		)
-		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal"
+		(property "Footprint" "pcb_interfaz:KF301-5.0_1x02_P5.00mm_D1.2mm"
 			(at 25.4 264.16 0)
 			(hide yes)
 			(show_name no)
@@ -16102,7 +16463,25 @@
 				)
 			)
 		)
-	)
+	
+		(property "Estado" "VARIANTE DEFINIDA PARA COMPRA — KF301-5.0 2 posiciones, paso 5.00mm, agujero 1.2mm"
+			(at 25.4 264.16 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Estado_Footprint" "DEFINIDO PARA COMPRA — KF301-5.0_1x02_P5.00mm_D1.2mm"
+			(at 25.4 264.16 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Relay:SANYOU_SRD_Form_C")
 		(at 355.6 203.2 0)
@@ -16123,7 +16502,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "SRD-05VDC-SL-C_PROV"
+		(property "Value" "SRD-05VDC-SL-C"
 			(at 367.03 201.93 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16167,7 +16546,7 @@
 				)
 			)
 		)
-		(property "Estado" "PROVISIONAL — Cadena falla fail-safe (NO: energizado=sano, desenergizado=abre cadena). Verificar footprint y bobina contra rele comprado"
+		(property "Estado" "VARIANTE DEFINIDA PARA COMPRA — SRD-05VDC-SL-C (5V, 70 ohm, ~19x15.5x15.3mm, SPDT Form C)"
 			(at 355.6 203.2 0)
 			(hide yes)
 			(show_name no)
@@ -16203,7 +16582,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "Estado_Footprint" "DEFINIDO PARA COMPRA — Relay_THT:Relay_SPDT_SANYOU_SRD_Series_Form_C"
+			(at 355.6 203.2 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:LED")
 		(at 254 147.32 180)
@@ -16566,7 +16954,7 @@
 				)
 			)
 		)
-		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal"
+		(property "Footprint" "pcb_interfaz:KF301-5.0_1x02_P5.00mm_D1.2mm"
 			(at 121.92 264.16 0)
 			(hide yes)
 			(show_name no)
@@ -16626,7 +17014,25 @@
 				)
 			)
 		)
-	)
+	
+		(property "Estado" "VARIANTE DEFINIDA PARA COMPRA — KF301-5.0 2 posiciones, paso 5.00mm, agujero 1.2mm"
+			(at 121.92 264.16 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Estado_Footprint" "DEFINIDO PARA COMPRA — KF301-5.0_1x02_P5.00mm_D1.2mm"
+			(at 121.92 264.16 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:R")
 		(at 325.12 88.9 0)
@@ -18251,7 +18657,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "SRD-05VDC-SL-C_PROV"
+		(property "Value" "SRD-05VDC-SL-C"
 			(at 367.03 95.25 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18295,7 +18701,7 @@
 				)
 			)
 		)
-		(property "Estado" "PROVISIONAL — Verificar footprint, pinout NO/NC y corriente de bobina (~71mA @5V) contra rele SRD-05VDC-SL-C comprado"
+		(property "Estado" "VARIANTE DEFINIDA PARA COMPRA — SRD-05VDC-SL-C (5V, 70 ohm, ~19x15.5x15.3mm, SPDT Form C)"
 			(at 355.6 96.52 0)
 			(hide yes)
 			(show_name no)
@@ -18331,7 +18737,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "Estado_Footprint" "DEFINIDO PARA COMPRA — Relay_THT:Relay_SPDT_SANYOU_SRD_Series_Form_C"
+			(at 355.6 96.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:D_Schottky")
 		(at 68.58 198.12 180)
@@ -18532,7 +18947,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "SRD-05VDC-SL-C_PROV"
+		(property "Value" "SRD-05VDC-SL-C"
 			(at 367.03 41.91 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18576,7 +18991,7 @@
 				)
 			)
 		)
-		(property "Estado" "PROVISIONAL — Verificar footprint, pinout NO/NC y corriente de bobina (~71mA @5V) contra rele SRD-05VDC-SL-C comprado"
+		(property "Estado" "VARIANTE DEFINIDA PARA COMPRA — SRD-05VDC-SL-C (5V, 70 ohm, ~19x15.5x15.3mm, SPDT Form C)"
 			(at 355.6 43.18 0)
 			(hide yes)
 			(show_name no)
@@ -18612,7 +19027,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "Estado_Footprint" "DEFINIDO PARA COMPRA — Relay_THT:Relay_SPDT_SANYOU_SRD_Series_Form_C"
+			(at 355.6 43.18 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Connector:Screw_Terminal_01x03")
 		(at 266.7 71.12 0)
@@ -18642,7 +19066,7 @@
 				)
 			)
 		)
-		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3_1x03_P5.00mm_Horizontal"
+		(property "Footprint" "pcb_interfaz:KF301-5.0_1x03_P5.00mm_D1.2mm"
 			(at 266.7 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -18705,7 +19129,25 @@
 				)
 			)
 		)
-	)
+	
+		(property "Estado" "VARIANTE DEFINIDA PARA COMPRA — KF301-5.0 3 posiciones, paso 5.00mm, agujero 1.2mm"
+			(at 266.7 71.12 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Estado_Footprint" "DEFINIDO PARA COMPRA — KF301-5.0_1x03_P5.00mm_D1.2mm"
+			(at 266.7 71.12 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:R")
 		(at 297.18 210.82 90)
@@ -19298,7 +19740,7 @@
 				)
 			)
 		)
-		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal"
+		(property "Footprint" "pcb_interfaz:KF301-5.0_1x02_P5.00mm_D1.2mm"
 			(at 402.59 203.2 0)
 			(hide yes)
 			(show_name no)
@@ -19358,7 +19800,25 @@
 				)
 			)
 		)
-	)
+	
+		(property "Estado" "VARIANTE DEFINIDA PARA COMPRA — KF301-5.0 2 posiciones, paso 5.00mm, agujero 1.2mm"
+			(at 402.59 203.2 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Estado_Footprint" "DEFINIDO PARA COMPRA — KF301-5.0_1x02_P5.00mm_D1.2mm"
+			(at 402.59 203.2 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Connector:Screw_Terminal_01x02")
 		(at 55.88 264.16 0)
@@ -19388,7 +19848,7 @@
 				)
 			)
 		)
-		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal"
+		(property "Footprint" "pcb_interfaz:KF301-5.0_1x02_P5.00mm_D1.2mm"
 			(at 55.88 264.16 0)
 			(hide yes)
 			(show_name no)
@@ -19448,7 +19908,25 @@
 				)
 			)
 		)
-	)
+	
+		(property "Estado" "VARIANTE DEFINIDA PARA COMPRA — KF301-5.0 2 posiciones, paso 5.00mm, agujero 1.2mm"
+			(at 55.88 264.16 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Estado_Footprint" "DEFINIDO PARA COMPRA — KF301-5.0_1x02_P5.00mm_D1.2mm"
+			(at 55.88 264.16 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:LED")
 		(at 254 177.8 180)
@@ -19555,7 +20033,7 @@
 				)
 			)
 		)
-		(property "Value" "NUCLEO_CN7_2x19_PROV"
+		(property "Value" "NUCLEO-F401RE_CN7_2x19"
 			(at 129.54 132.08 0)
 			(effects
 				(font
@@ -19563,7 +20041,7 @@
 				)
 			)
 		)
-		(property "Footprint" "pcb_interfaz_prov:Socket_2x19_Morpho_P2.54mm_PROV"
+		(property "Footprint" "pcb_interfaz:ST_Morpho_Socket_2x19_P2.54mm"
 			(at 129.54 104.14 0)
 			(hide yes)
 			(effects
@@ -19590,7 +20068,7 @@
 				)
 			)
 		)
-		(property "Estado_Footprint" "PROVISIONAL socket hembra 2x19 Morpho CN7 — Separacion entre CN7 y CN10 PENDIENTE DE MEDIR con calibrador"
+		(property "Estado_Footprint" "DEFINIDO PARA COMPRA — ST_Morpho_Socket_2x19_P2.54mm (separacion CN7-CN10 60.96mm)"
 			(at 129.54 104.14 0)
 			(hide yes)
 			(effects
@@ -19607,7 +20085,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "Estado" "VARIANTE DEFINIDA PARA COMPRA — Nucleo-F401RE Morpho CN7 2x19 P2.54mm (plano oficial ST UM1724: dX=60.96mm)"
+			(at 129.54 104.14 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "pcb_interfaz_prov:NUCLEO-F401RE_CN10_PROV")
 		(at 200.66 104.14 0)
@@ -19624,7 +20111,7 @@
 				)
 			)
 		)
-		(property "Value" "NUCLEO_CN10_2x19_PROV"
+		(property "Value" "NUCLEO-F401RE_CN10_2x19"
 			(at 200.66 132.08 0)
 			(effects
 				(font
@@ -19632,7 +20119,7 @@
 				)
 			)
 		)
-		(property "Footprint" "pcb_interfaz_prov:Socket_2x19_Morpho_P2.54mm_PROV"
+		(property "Footprint" "pcb_interfaz:ST_Morpho_Socket_2x19_P2.54mm"
 			(at 200.66 104.14 0)
 			(hide yes)
 			(effects
@@ -19659,7 +20146,7 @@
 				)
 			)
 		)
-		(property "Estado_Footprint" "PROVISIONAL socket hembra 2x19 Morpho CN10 — Separacion entre CN7 y CN10 PENDIENTE DE MEDIR con calibrador"
+		(property "Estado_Footprint" "DEFINIDO PARA COMPRA — ST_Morpho_Socket_2x19_P2.54mm (separacion CN7-CN10 60.96mm)"
 			(at 200.66 104.14 0)
 			(hide yes)
 			(effects
@@ -19676,7 +20163,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "Estado" "VARIANTE DEFINIDA PARA COMPRA — Nucleo-F401RE Morpho CN10 2x19 P2.54mm (plano oficial ST UM1724: dX=60.96mm)"
+			(at 200.66 104.14 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Diode:1N4007")
 		(at 337.82 43.18 90)

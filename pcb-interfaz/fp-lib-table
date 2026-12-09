@@ -1,4 +1,5 @@
 (fp_lib_table
 	(version 7)
-	(lib (name "pcb_interfaz_prov") (type "KiCad") (uri "${KIPRJMOD}/lib/pcb_interfaz_prov.pretty") (options "") (descr ""))
+	(lib (name "pcb_interfaz") (type "KiCad") (uri "${KIPRJMOD}/lib/pcb_interfaz.pretty") (options "") (descr "Variantes estandar definidas para compra - pcb-interfaz"))
+	(lib (name "pcb_interfaz_prov") (type "KiCad") (uri "${KIPRJMOD}/lib/pcb_interfaz_prov.pretty") (options "") (descr "Footprints provisionales previos"))
 )
