@@ -351,6 +351,8 @@ medidas ya definidas, sin cambios eléctricos ni de ruteo. DRC: 0/0.
 ## Modelos 3D reales
 STEP oficiales KiCad `kicad-packages3D` en `pcb-interfaz/lib/3dmodels/`: PinSocket 2x19 (Nucleo), 2× PinSocket 1x22 separados 22.86 mm (ESP32-S3), Phoenix MKDS-1,5 paso 5.00 mm (borneras KF301, equivalente visual) y Fastron SMCC axial L9.5×Ø4.0 paso 12.70 mm como aproximación visual de FB1 Laird 8.89×Ø3.51 mm. DRC 0 violaciones / 0 sin conectar.
 
+Corrección de alineación sockets Nucleo: el STEP 2x19 trae columnas en x=0/-2.54 mm y los pads J17/J18 en x=0/+2.54 mm; offset 3D corregido a x=+2.54 mm (solo visual, pads/redes/ruteo intactos). U7 y borneras sin offset. DRC 0/0.
+
 ## Logo Spider-Man en serigrafía
 
 Imagen de Victor convertida a footprint monocromo F.SilkS

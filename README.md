@@ -557,6 +557,8 @@ Se reemplazaron los modelos paramétricos cuadrados por STEP de la librería ofi
 - FB1 ferrita Laird 28L0138-40R-10 (8.89 × Ø3.51 mm): aproximación visual `L_Axial_L9.5mm_D4.0mm_P12.70mm_Horizontal_Fastron_SMCC.step`, mismo paso 12.70 mm; cuerpo ligeramente mayor, solo visual.
 Sin cambios de pads, redes, ruteo ni esquemático. DRC KiCad: 0 violaciones, 0 sin conectar.
 
+Corrección de alineación (fix/sockets-3d-alineacion): el STEP PinSocket_2x19 tiene sus columnas de pines en x=0 y x=-2.54 mm, mientras los pads de J17/J18 están en x=0 y x=+2.54 mm; con offset 0 el modelo quedaba desplazado 2.54 mm y dejaba una fila de pads expuesta. Se ajustó solo el offset 3D a x=+2.54 mm (librería y PCB). Pads, redes y ruteo intactos; U7 ESP32 y borneras verificados sin ese offset. DRC 0/0, render regenerado.
+
 ## Logo Spider-Man en serigrafía
 
 A petición de Victor se agregó su imagen de Spider-Man como footprint de
