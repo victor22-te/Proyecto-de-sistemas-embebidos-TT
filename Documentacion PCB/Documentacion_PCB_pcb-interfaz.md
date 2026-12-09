@@ -285,3 +285,43 @@ Verificado mediante exportación de netlist de KiCad 10 (`kicad-cli sch export n
 Se cerraron las variantes de compra y medidas estándar: ESP32-S3-DevKitC-1 25.4 × 62.74 mm, 2×22, paso 2.54 mm, filas 22.86 mm y antena libre 8.00 mm; Nucleo Morpho CN7–CN10 2×19 con separación 60.96 mm; relés SRD-05VDC-SL-C; borneras KF301-5.0 paso 5.00 mm y taladro 1.2 mm; TVS D4 P6KE30A DO-15; ferrita FB1 Laird 28L0138-40R-10 axial 8.89 × 3.51 mm, 135 Ω a 100 MHz, 5 A, Rdc 10 mΩ; fusible F1 lento 4 A verificado por cálculo (≈1.78 A con ambos MG995 bloqueados a 2.5 A más lógica; ≈3.25 A al límite de diseño XL4015).
 
 El esquemático quedó actualizado en D4/FB1 y footprints exactos en librería local `pcb_interfaz`. La PCB tiene colocación previa sin segmentos de ruteo ni Gerbers. Pendiente antes de fabricar: cotejar físicamente las piezas compradas contra estas variantes.
+
+## Revisión 1.3 — Layout completo, ruteo, DRC y Gerbers (8 dic 2026)
+
+Placa **192 × 138 mm**, 2 capas, cobre **1 oz**, 93 footprints (89 físicos +
+4 barrenos M3 H1–H4), contorno Edge.Cuts y barrenos de fijación definidos.
+Borneras KF301-5.0 en bordes, antena ESP32-S3 con keepout sin cobre en
+F.Cu/B.Cu, Nucleo CN7–CN10 separados 60.96 mm, plano GND en B.Cu, vertido
++3V3 en F.Cu alrededor del AMS1117 (U6) para disipación, GND_PLC aislado
+de GND (solo se unen fuera de la PCB según arnés). Ruteo con Freerouting
+2.1.0 desde DSN exportado por KiCad 10.0.8 + corrección manual de 1 conexión.
+**DRC (KiCad 10.0.8, severity-all, zonas rellenadas): 0 violaciones,
+0 pads sin conectar, 0 errores de footprint.** Gerbers + drill en `gerbers/`.
+Imagen: `Documentacion PCB/capturas/pcb_layout.png`. Antes de fabricar:
+cotejar físicamente las variantes compradas.
+
+### Cálculo de ancho de pista y espaciado (evidencia)
+
+Normativa aplicada de verdad: **IPC-2221 §6.2** (ancho por corriente,
+fórmula `I = k·ΔT^0.44·A^0.725`, k=0.048 capa externa, A en mil²) y
+**IPC-2221B Tabla 6-1** (espaciado por voltaje: 0–15 V y 16–30 V, columna
+B2 externa sin recubrir = 0.10 mm; A6 terminales sin recubrir 16–30 V =
+0.25 mm). Parámetros: cobre 1 oz (35 µm = 1.378 mil), ΔT = 10 °C, capas
+externas F.Cu/B.Cu. En la calculadora de KiCad (PCB Calculator →
+Track Width): se introduce corriente, ΔT=10 °C, espesor 35 µm y capa
+externa; la salida coincide con la fórmula anterior. Valores por clase:
+
+| Clase / redes | Corriente diseño | Ancho calculado IPC-2221 | Ancho aplicado | Espaciado aplicado |
+|---|---|---|---|---|
+| PWR24 (+24V_RAW/POL/PROT) | 3.25 A (límite XL4015) | 1.53 mm | 1.8 mm | 0.30 mm |
+| SERVO (+6V_SERVO1/2) | 2.5 A (MG995 bloqueado) | 1.06 mm | 1.5 mm | 0.25 mm |
+| PWR5 (+5V) | 1.2 A | 0.39 mm | 0.6 mm | 0.20 mm |
+| PWR3V3 (+3V3, ESP_3V3) | 0.6 A pico ESP32 | 0.15 mm | 0.4 mm | 0.20 mm |
+| GNDC (GND) | retorno servos/lógica | — (plano B.Cu) | 1.0 mm + plano | 0.20 mm |
+| PLC24 (IN_24V_*, GND_PLC) | ~7 mA LED PC817, 24 V | despreciable | 0.4 mm | 0.30 mm |
+| Default (lógica/PWM/UART/relés) | ≤0.1 A | 0.013 mm | 0.25 mm | 0.20 mm |
+
+Todos los anchos aplicados superan el mínimo calculado y el espaciado
+supera el mínimo IPC-2221B Tabla 6-1 para ≤30 V (0.10 mm B2 / 0.25 mm A6).
+Las clases quedaron guardadas en `pcb-interfaz.kicad_pro`
+(net_settings) y el DRC las verificó sin violaciones.
