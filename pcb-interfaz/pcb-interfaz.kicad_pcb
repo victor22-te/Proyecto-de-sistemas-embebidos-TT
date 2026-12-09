@@ -16758,7 +16758,7 @@
 		)
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/lib/3dmodels/PinSocket_2x19_P2.54mm_Vertical.step"
-		(offset (xyz 0 0 0))
+		(offset (xyz 2.54 0 0))
 		(scale (xyz 1 1 1))
 		(rotate (xyz 0 0 0))
 	)
@@ -17241,7 +17241,7 @@
 		)
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/lib/3dmodels/PinSocket_2x19_P2.54mm_Vertical.step"
-		(offset (xyz 0 0 0))
+		(offset (xyz 2.54 0 0))
 		(scale (xyz 1 1 1))
 		(rotate (xyz 0 0 0))
 	)
