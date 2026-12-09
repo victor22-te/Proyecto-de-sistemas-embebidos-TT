@@ -393,7 +393,12 @@
 			(uuid "f9a319d9-8948-4cb0-b8c2-800a189099b8")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/3dmodels/KF301-5.0_1x02.wrl"
+		(offset (xyz 0 0 0))
+		(scale (xyz 0.3937 0.3937 0.3937))
+		(rotate (xyz 0 0 0))
 	)
+)
 	(footprint "pcb_interfaz:KF301-5.0_1x02_P5.00mm_D1.2mm"
 		(layer "F.Cu")
 		(uuid "0370f64a-f2b0-4dcd-8ad2-47e33127e0d9")
@@ -557,7 +562,12 @@
 			(uuid "d1ffd710-0738-484c-baff-dabc44b2d794")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/3dmodels/KF301-5.0_1x02.wrl"
+		(offset (xyz 0 0 0))
+		(scale (xyz 0.3937 0.3937 0.3937))
+		(rotate (xyz 0 0 0))
 	)
+)
 	(footprint "MountingHole:MountingHole_3.2mm_M3"
 		(locked yes)
 		(layer "F.Cu")
@@ -1103,7 +1113,12 @@
 			(uuid "05e1a411-f60e-4c64-b336-d7b5e2045ecf")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/3dmodels/KF301-5.0_1x02.wrl"
+		(offset (xyz 0 0 0))
+		(scale (xyz 0.3937 0.3937 0.3937))
+		(rotate (xyz 0 0 0))
 	)
+)
 	(footprint "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm"
 		(layer "F.Cu")
 		(uuid "108f1acb-7782-4a31-b275-a90c1c635d06")
@@ -4153,7 +4168,12 @@
 			(uuid "3de051b4-3612-4637-87e0-582de2ca587c")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/3dmodels/KF301-5.0_1x02.wrl"
+		(offset (xyz 0 0 0))
+		(scale (xyz 0.3937 0.3937 0.3937))
+		(rotate (xyz 0 0 0))
 	)
+)
 	(footprint "Relay_THT:Relay_SPDT_SANYOU_SRD_Series_Form_C"
 		(layer "F.Cu")
 		(uuid "2c1b9d9f-509e-42e9-9be6-245e2f78c0fc")
@@ -9280,7 +9300,12 @@
 			(uuid "0f35c9c2-e989-423b-9873-26416505ab23")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/3dmodels/KF301-5.0_1x03.wrl"
+		(offset (xyz 0 0 0))
+		(scale (xyz 0.3937 0.3937 0.3937))
+		(rotate (xyz 0 0 0))
 	)
+)
 	(footprint "pcb_interfaz:KF301-5.0_1x03_P5.00mm_D1.2mm"
 		(layer "F.Cu")
 		(uuid "5e242776-b501-4284-be9b-8ee763b4da45")
@@ -9465,7 +9490,12 @@
 			(uuid "1d3d8a9b-a602-4d67-bded-3d762add6c26")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/3dmodels/KF301-5.0_1x03.wrl"
+		(offset (xyz 0 0 0))
+		(scale (xyz 0.3937 0.3937 0.3937))
+		(rotate (xyz 0 0 0))
 	)
+)
 	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "65a4f3ef-a43b-4ca8-b088-e86ef57974eb")
@@ -11276,7 +11306,12 @@
 			(uuid "151b663d-057b-4fb0-8cd6-af5625d0f483")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/3dmodels/Laird_28L0138-40R-10.wrl"
+		(offset (xyz 0 0 0))
+		(scale (xyz 0.3937 0.3937 0.3937))
+		(rotate (xyz 0 0 0))
 	)
+)
 	(footprint "pcb_interfaz:KF301-5.0_1x03_P5.00mm_D1.2mm"
 		(layer "F.Cu")
 		(uuid "7d23102c-2e0b-44e6-b61c-f0d2f797b6e8")
@@ -11461,7 +11496,12 @@
 			(uuid "e105890d-f0a1-49f9-9077-628b8e700c82")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/3dmodels/KF301-5.0_1x03.wrl"
+		(offset (xyz 0 0 0))
+		(scale (xyz 0.3937 0.3937 0.3937))
+		(rotate (xyz 0 0 0))
 	)
+)
 	(footprint "Relay_THT:Relay_SPDT_SANYOU_SRD_Series_Form_C"
 		(layer "F.Cu")
 		(uuid "84a80490-4b16-43a3-b7f3-7f757c7e6c83")
@@ -12991,7 +13031,12 @@
 			(uuid "e8bf53cf-2e4b-46aa-b8d8-623d06916180")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/3dmodels/KF301-5.0_1x02.wrl"
+		(offset (xyz 0 0 0))
+		(scale (xyz 0.3937 0.3937 0.3937))
+		(rotate (xyz 0 0 0))
 	)
+)
 	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "94b11edc-2a7c-4b72-9af9-b601be0ec01a")
@@ -16080,7 +16125,12 @@
 			(uuid "f6f4f66a-6113-4085-a21a-a683780bde6c")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/3dmodels/KF301-5.0_1x02.wrl"
+		(offset (xyz 0 0 0))
+		(scale (xyz 0.3937 0.3937 0.3937))
+		(rotate (xyz 0 0 0))
 	)
+)
 	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "bf95193a-d69b-4f34-88fc-4040e068355b")
@@ -16707,7 +16757,12 @@
 			(uuid "59c9179a-117a-44fb-b8d1-72e0eedfb47a")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/3dmodels/ST_Morpho_Socket_2x19.wrl"
+		(offset (xyz 0 0 0))
+		(scale (xyz 0.3937 0.3937 0.3937))
+		(rotate (xyz 0 0 0))
 	)
+)
 	(footprint "pcb_interfaz:ST_Morpho_Socket_2x19_P2.54mm"
 		(locked yes)
 		(layer "F.Cu")
@@ -17185,7 +17240,12 @@
 			(uuid "187d39aa-9d8c-4843-92f6-a5c327c55797")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/3dmodels/ST_Morpho_Socket_2x19.wrl"
+		(offset (xyz 0 0 0))
+		(scale (xyz 0.3937 0.3937 0.3937))
+		(rotate (xyz 0 0 0))
 	)
+)
 	(footprint "pcb_interfaz:KF301-5.0_1x05_P5.00mm_D1.2mm"
 		(layer "F.Cu")
 		(uuid "c87ab663-0908-41d9-9151-e02e9a5cd50e")
@@ -17412,7 +17472,12 @@
 			(uuid "4fe464fb-3965-4a21-9797-2a120814b364")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/3dmodels/KF301-5.0_1x05.wrl"
+		(offset (xyz 0 0 0))
+		(scale (xyz 0.3937 0.3937 0.3937))
+		(rotate (xyz 0 0 0))
 	)
+)
 	(footprint "Package_DIP:DIP-4_W7.62mm"
 		(layer "F.Cu")
 		(uuid "c88aa41f-ff16-407b-a43a-5b7dfc13ecb6")
@@ -17832,7 +17897,12 @@
 			(uuid "4a8c58ec-e4e4-4d9f-a4a8-cd5b7016df2f")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/3dmodels/KF301-5.0_1x02.wrl"
+		(offset (xyz 0 0 0))
+		(scale (xyz 0.3937 0.3937 0.3937))
+		(rotate (xyz 0 0 0))
 	)
+)
 	(footprint "Package_TO_SOT_THT:TO-92_Inline"
 		(layer "F.Cu")
 		(uuid "c967f832-806b-49bc-af49-d6afc668c438")
@@ -18359,7 +18429,12 @@
 			(uuid "d161e251-ba8d-4ba6-a5c4-10bb5de3277b")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/3dmodels/KF301-5.0_1x02.wrl"
+		(offset (xyz 0 0 0))
+		(scale (xyz 0.3937 0.3937 0.3937))
+		(rotate (xyz 0 0 0))
 	)
+)
 	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "d0b9bb08-896a-42e4-9a84-3072c07d687a")
@@ -19093,7 +19168,12 @@
 			(uuid "5fb76ea3-a63a-4958-a5d0-c94478cf9877")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/3dmodels/ESP32-S3_Sockets_2x22.wrl"
+		(offset (xyz 0 0 0))
+		(scale (xyz 0.3937 0.3937 0.3937))
+		(rotate (xyz 0 0 0))
 	)
+)
 	(footprint "pcb_interfaz:KF301-5.0_1x02_P5.00mm_D1.2mm"
 		(layer "F.Cu")
 		(uuid "d7515084-09f4-4f6c-ab44-4b2f4145c182")
@@ -19257,7 +19337,12 @@
 			(uuid "c0ced9f8-55d3-4444-b006-e65f68fa560f")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/3dmodels/KF301-5.0_1x02.wrl"
+		(offset (xyz 0 0 0))
+		(scale (xyz 0.3937 0.3937 0.3937))
+		(rotate (xyz 0 0 0))
 	)
+)
 	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "d7737fe7-72c1-460e-bdb9-e12f58aa6552")
@@ -21034,7 +21119,12 @@
 			(uuid "3f45fc6a-cbb8-433f-a1e7-ea3d578f50df")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/3dmodels/KF301-5.0_1x02.wrl"
+		(offset (xyz 0 0 0))
+		(scale (xyz 0.3937 0.3937 0.3937))
+		(rotate (xyz 0 0 0))
 	)
+)
 	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "ec028b42-d4c2-46f1-97db-aad833d5ec2a")
@@ -22059,7 +22149,12 @@
 			(uuid "b5e221ea-0c2e-4178-8eeb-3494d03921a6")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/3dmodels/KF301-5.0_1x02.wrl"
+		(offset (xyz 0 0 0))
+		(scale (xyz 0.3937 0.3937 0.3937))
+		(rotate (xyz 0 0 0))
 	)
+)
 	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "f05f7142-6942-4170-aa2e-56360be2fa64")

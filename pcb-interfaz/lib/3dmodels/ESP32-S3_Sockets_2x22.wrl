@@ -1,0 +1,4 @@
+#VRML V2.0 utf8
+# Sockets hembra 1x22 x2 aprox, filas 22.86mm
+Transform { translation 0 -26.67 4.25 children [ Shape { appearance Appearance { material Material { diffuseColor 0.05 0.05 0.05 } } geometry Box { size 2.54 55.88 8.5 } } ] }
+Transform { translation 22.86 -26.67 4.25 children [ Shape { appearance Appearance { material Material { diffuseColor 0.05 0.05 0.05 } } geometry Box { size 2.54 55.88 8.5 } } ] }

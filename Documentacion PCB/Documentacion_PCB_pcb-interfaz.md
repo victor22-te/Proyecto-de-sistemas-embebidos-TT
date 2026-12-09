@@ -325,3 +325,10 @@ Todos los anchos aplicados superan el mínimo calculado y el espaciado
 supera el mínimo IPC-2221B Tabla 6-1 para ≤30 V (0.10 mm B2 / 0.25 mm A6).
 Las clases quedaron guardadas en `pcb-interfaz.kicad_pro`
 (net_settings) y el DRC las verificó sin violaciones.
+
+### Modelos 3D (8 dic 2026)
+
+Modelos 3D paramétricos VRML en `pcb-interfaz/lib/3dmodels/` para
+sockets Nucleo CN7/CN10, sockets ESP32-S3, borneras KF301-5.0 y ferrita
+FB1 (Laird 28L0138-40R-10; fusible = F1). Aproximaciones visuales con
+medidas ya definidas, sin cambios eléctricos ni de ruteo. DRC: 0/0.

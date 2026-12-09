@@ -520,3 +520,15 @@ Todos los anchos aplicados superan el mínimo calculado y el espaciado
 supera el mínimo IPC-2221B Tabla 6-1 para ≤30 V (0.10 mm B2 / 0.25 mm A6).
 Las clases quedaron guardadas en `pcb-interfaz.kicad_pro`
 (net_settings) y el DRC las verificó sin violaciones.
+
+### Modelos 3D (8 dic 2026)
+
+Se agregaron modelos 3D paramétricos (VRML, en `pcb-interfaz/lib/3dmodels/`)
+a los footprints custom que no se veían en la vista 3D: sockets Nucleo
+CN7/CN10 (J17/J18), sockets ESP32-S3 (U7), borneras KF301-5.0
+(J1–J15) y ferrita FB1 (Laird 28L0138-40R-10; el fusible es F1,
+portafusible). Son aproximaciones visuales con las medidas ya definidas
+(KF301: cuerpo n×5 × 7.6 × 10 mm; socket Morpho 5.08 × 48.26 × 8.5 mm;
+sockets ESP32 filas a 22.86 mm; FB1 cuerpo 8.89 × Ø3.51 mm), sin cambiar
+pads, redes, ruteo ni esquemático. DRC re-corrido: 0 violaciones,
+0 sin conectar. Los barrenos M3 (H1–H4) no llevan modelo, como es normal.
