@@ -339,6 +339,8 @@ STEP oficiales KiCad `kicad-packages3D` en `pcb-interfaz/lib/3dmodels/`: PinSock
 ## Logo Spider-Man en serigrafía
 
 Imagen de Victor convertida a footprint monocromo F.SilkS
-`Logo_SpiderMan_SilkS_18x20mm` (18 × 20 mm), centro (210, 153) mm en la
-esquina libre junto a los relés (debajo de K4/J15, sin tapar pads ni H4).
-DRC: 0 violaciones, 0 sin conectar. Gerber F_Silkscreen regenerado.
+`Logo_SpiderMan_SilkS_18x20mm` en la esquina libre junto a los relés
+(debajo de K4/J15, sin tapar pads ni H4). Corregido a lineart: solo tinta
+negra de la imagen (contornos, ojos y telaraña), 22 × 24.4 mm, centro
+(209, 153.5) mm; ya no es silueta blanca sólida.
+DRC KiCad 10.0.8: 0 violaciones, 0 sin conectar. Gerber F_Silkscreen regenerado.
