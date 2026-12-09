@@ -541,3 +541,12 @@ Se reemplazaron los modelos paramétricos cuadrados por STEP de la librería ofi
 - Borneras KF301-5.0: Phoenix `TerminalBlock_Phoenix_MKDS-1,5-2/3/5_1x02/03/05_P5.00mm_Horizontal.step` (equivalente visual paso 5.00 mm)
 - FB1 ferrita Laird 28L0138-40R-10 (8.89 × Ø3.51 mm): aproximación visual `L_Axial_L9.5mm_D4.0mm_P12.70mm_Horizontal_Fastron_SMCC.step`, mismo paso 12.70 mm; cuerpo ligeramente mayor, solo visual.
 Sin cambios de pads, redes, ruteo ni esquemático. DRC KiCad: 0 violaciones, 0 sin conectar.
+
+## Logo Spider-Man en serigrafía
+
+A petición de Victor se agregó su imagen de Spider-Man como footprint de
+serigrafía monocromo `Logo_SpiderMan_SilkS_18x20mm` (F.SilkS, 18 × 20 mm)
+en la esquina libre junto a los relés, centro en (210, 153) mm, debajo de
+K4/J15 y sin tapar pads, pistas, textos ni el barreno H4. Sin cambios de
+pads, redes, ruteo ni esquemático. DRC KiCad: 0 violaciones, 0 sin
+conectar. Gerber de serigrafía regenerado.

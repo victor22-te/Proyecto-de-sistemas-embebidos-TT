@@ -335,3 +335,10 @@ medidas ya definidas, sin cambios eléctricos ni de ruteo. DRC: 0/0.
 
 ## Modelos 3D reales
 STEP oficiales KiCad `kicad-packages3D` en `pcb-interfaz/lib/3dmodels/`: PinSocket 2x19 (Nucleo), 2× PinSocket 1x22 separados 22.86 mm (ESP32-S3), Phoenix MKDS-1,5 paso 5.00 mm (borneras KF301, equivalente visual) y Fastron SMCC axial L9.5×Ø4.0 paso 12.70 mm como aproximación visual de FB1 Laird 8.89×Ø3.51 mm. DRC 0 violaciones / 0 sin conectar.
+
+## Logo Spider-Man en serigrafía
+
+Imagen de Victor convertida a footprint monocromo F.SilkS
+`Logo_SpiderMan_SilkS_18x20mm` (18 × 20 mm), centro (210, 153) mm en la
+esquina libre junto a los relés (debajo de K4/J15, sin tapar pads ni H4).
+DRC: 0 violaciones, 0 sin conectar. Gerber F_Silkscreen regenerado.
