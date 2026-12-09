@@ -466,3 +466,17 @@ cerrar con hardware real y calibrador:
   (`R22`–`R25`) en `Q1`–`Q4`; especificación de apagado en reset y watchdog para
   `CH4`; documentación completa del arnés externo y verificación ERC actualizada
   (`0` errores, `1` warning esperado en `SHARP_AI0`).
+
+## Revisión 1.2 — variantes y medidas definidas para compra (8 dic 2026)
+
+Victor comprará exactamente estas variantes; dejan de ser pendientes genéricos:
+
+- **ESP32-S3-DevKitC-1** oficial o clon mecánicamente idéntico: 25.4 × 62.74 mm, headers 2×22, paso 2.54 mm, filas separadas 22.86 mm, margen de antena libre 8.00 mm.
+- **Nucleo-F401RE Morpho CN7–CN10:** sockets 2×19, paso 2.54 mm, separación exacta entre conectores 60.96 mm según plano/plantilla oficial.
+- **Relés SRD-05VDC-SL-C:** aprox. 19 × 15.5 × 15.3 mm, bobina 5 V / 70 Ω, footprint SPDT Form C.
+- **Borneras KF301-5.0:** paso 5.00 mm, taladro 1.2 mm, posiciones 2, 3 y 5 según esquemático.
+- **TVS D4:** P6KE30A unidireccional DO-15, cátodo a +24 V; fuente regulada de 24 V con máximo aprox. 25.6 V.
+- **Ferrita FB1:** Laird 28L0138-40R-10 axial, 135 Ω a 100 MHz, 5 A, Rdc 10 mΩ, cuerpo 8.89 × 3.51 mm, alambre 0.64 mm.
+- **Fusible F1:** lento 4 A verificado por cálculo: ambos MG995 bloqueados a 2.5 A cada uno más lógica ≈1.78 A de entrada; límite de diseño de ambos XL4015 ≈3.25 A.
+
+Estado: esquemático y footprints actualizados a estas variantes; colocación previa en PCB sin ruteo ni Gerbers. Antes de fabricar, verificar físicamente que lo comprado coincide con estas medidas.
