@@ -480,3 +480,43 @@ Victor comprará exactamente estas variantes; dejan de ser pendientes genéricos
 - **Fusible F1:** lento 4 A verificado por cálculo: ambos MG995 bloqueados a 2.5 A cada uno más lógica ≈1.78 A de entrada; límite de diseño de ambos XL4015 ≈3.25 A.
 
 Estado: esquemático y footprints actualizados a estas variantes; colocación previa en PCB sin ruteo ni Gerbers. Antes de fabricar, verificar físicamente que lo comprado coincide con estas medidas.
+
+## Revisión 1.3 — Layout completo, ruteo, DRC y Gerbers (8 dic 2026)
+
+Placa **192 × 138 mm**, 2 capas, cobre **1 oz**, 93 footprints (89 físicos +
+4 barrenos M3 H1–H4), contorno Edge.Cuts y barrenos de fijación definidos.
+Borneras KF301-5.0 en bordes, antena ESP32-S3 con keepout sin cobre en
+F.Cu/B.Cu, Nucleo CN7–CN10 separados 60.96 mm, plano GND en B.Cu, vertido
++3V3 en F.Cu alrededor del AMS1117 (U6) para disipación, GND_PLC aislado
+de GND (solo se unen fuera de la PCB según arnés). Ruteo con Freerouting
+2.1.0 desde DSN exportado por KiCad 10.0.8 + corrección manual de 1 conexión.
+**DRC (KiCad 10.0.8, severity-all, zonas rellenadas): 0 violaciones,
+0 pads sin conectar, 0 errores de footprint.** Gerbers + drill en `gerbers/`.
+Imagen: `Documentacion PCB/capturas/pcb_layout.png`. Antes de fabricar:
+cotejar físicamente las variantes compradas.
+
+### Cálculo de ancho de pista y espaciado (evidencia)
+
+Normativa aplicada de verdad: **IPC-2221 §6.2** (ancho por corriente,
+fórmula `I = k·ΔT^0.44·A^0.725`, k=0.048 capa externa, A en mil²) y
+**IPC-2221B Tabla 6-1** (espaciado por voltaje: 0–15 V y 16–30 V, columna
+B2 externa sin recubrir = 0.10 mm; A6 terminales sin recubrir 16–30 V =
+0.25 mm). Parámetros: cobre 1 oz (35 µm = 1.378 mil), ΔT = 10 °C, capas
+externas F.Cu/B.Cu. En la calculadora de KiCad (PCB Calculator →
+Track Width): se introduce corriente, ΔT=10 °C, espesor 35 µm y capa
+externa; la salida coincide con la fórmula anterior. Valores por clase:
+
+| Clase / redes | Corriente diseño | Ancho calculado IPC-2221 | Ancho aplicado | Espaciado aplicado |
+|---|---|---|---|---|
+| PWR24 (+24V_RAW/POL/PROT) | 3.25 A (límite XL4015) | 1.53 mm | 1.8 mm | 0.30 mm |
+| SERVO (+6V_SERVO1/2) | 2.5 A (MG995 bloqueado) | 1.06 mm | 1.5 mm | 0.25 mm |
+| PWR5 (+5V) | 1.2 A | 0.39 mm | 0.6 mm | 0.20 mm |
+| PWR3V3 (+3V3, ESP_3V3) | 0.6 A pico ESP32 | 0.15 mm | 0.4 mm | 0.20 mm |
+| GNDC (GND) | retorno servos/lógica | — (plano B.Cu) | 1.0 mm + plano | 0.20 mm |
+| PLC24 (IN_24V_*, GND_PLC) | ~7 mA LED PC817, 24 V | despreciable | 0.4 mm | 0.30 mm |
+| Default (lógica/PWM/UART/relés) | ≤0.1 A | 0.013 mm | 0.25 mm | 0.20 mm |
+
+Todos los anchos aplicados superan el mínimo calculado y el espaciado
+supera el mínimo IPC-2221B Tabla 6-1 para ≤30 V (0.10 mm B2 / 0.25 mm A6).
+Las clases quedaron guardadas en `pcb-interfaz.kicad_pro`
+(net_settings) y el DRC las verificó sin violaciones.
