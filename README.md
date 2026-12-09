@@ -545,8 +545,11 @@ Sin cambios de pads, redes, ruteo ni esquemático. DRC KiCad: 0 violaciones, 0 s
 ## Logo Spider-Man en serigrafía
 
 A petición de Victor se agregó su imagen de Spider-Man como footprint de
-serigrafía monocromo `Logo_SpiderMan_SilkS_18x20mm` (F.SilkS, 18 × 20 mm)
-en la esquina libre junto a los relés, centro en (210, 153) mm, debajo de
-K4/J15 y sin tapar pads, pistas, textos ni el barreno H4. Sin cambios de
-pads, redes, ruteo ni esquemático. DRC KiCad: 0 violaciones, 0 sin
-conectar. Gerber de serigrafía regenerado.
+serigrafía monocromo `Logo_SpiderMan_SilkS_18x20mm` (F.SilkS) en la esquina
+libre junto a los relés, debajo de K4/J15 y sin tapar pads, pistas, textos
+ni el barreno H4. La primera versión quedó como silueta blanca sólida; se
+rehízo en lineart usando solo la tinta negra de la imagen (contornos, ojos
+y líneas de telaraña en blanco sobre el verde), a 22 × 24.4 mm con centro
+en (209, 153.5) mm. Sin cambios de pads, redes, ruteo ni esquemático.
+DRC KiCad 10.0.8: 0 violaciones, 0 sin conectar. Gerber de serigrafía
+regenerado.
