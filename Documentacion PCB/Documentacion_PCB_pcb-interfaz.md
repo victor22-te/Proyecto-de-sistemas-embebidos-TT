@@ -279,3 +279,9 @@ Verificado mediante exportación de netlist de KiCad 10 (`kicad-cli sch export n
 
 > [!example] 📸 Espacio para captura manual — Esquemático Revisión 1.1 en KiCad 10 Eeschema y mediciones con calibrador
 > *[Insertar captura de KiCad 10 mostrando el Bloque 4 con `R22`–`R25` (`10 kΩ` B-E), `D5`–`D12` corregidos y la ventana ERC con `0` errores y `1` warning esperado (`SHARP_AI0`), seguida de las fotos de medición con calibrador antes de pasar a PCB Editor]*
+
+## Actualización 8 dic 2026 — variantes definidas y colocación previa
+
+Se cerraron las variantes de compra y medidas estándar: ESP32-S3-DevKitC-1 25.4 × 62.74 mm, 2×22, paso 2.54 mm, filas 22.86 mm y antena libre 8.00 mm; Nucleo Morpho CN7–CN10 2×19 con separación 60.96 mm; relés SRD-05VDC-SL-C; borneras KF301-5.0 paso 5.00 mm y taladro 1.2 mm; TVS D4 P6KE30A DO-15; ferrita FB1 Laird 28L0138-40R-10 axial 8.89 × 3.51 mm, 135 Ω a 100 MHz, 5 A, Rdc 10 mΩ; fusible F1 lento 4 A verificado por cálculo (≈1.78 A con ambos MG995 bloqueados a 2.5 A más lógica; ≈3.25 A al límite de diseño XL4015).
+
+El esquemático quedó actualizado en D4/FB1 y footprints exactos en librería local `pcb_interfaz`. La PCB tiene colocación previa sin segmentos de ruteo ni Gerbers. Pendiente antes de fabricar: cotejar físicamente las piezas compradas contra estas variantes.
