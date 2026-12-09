@@ -18,9 +18,9 @@
   (fp_line (start -2.50 2.20) (end 7.50 2.20) (stroke (width 0.10) (type solid)) (layer "F.Fab"))
   (fp_text user "${REFERENCE}" (at 2.50 2.95 0) (layer "F.Fab") (effects (font (size 0.9 0.9) (thickness 0.14))))
   (fp_rect (start -2.85 -4.15) (end 7.85 4.65) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd"))
-	(model "${KIPRJMOD}/lib/3dmodels/KF301-5.0_1x02.wrl"
+	(model "${KIPRJMOD}/lib/3dmodels/TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal.step"
 		(offset (xyz 0 0 0))
-		(scale (xyz 0.3937 0.3937 0.3937))
+		(scale (xyz 1 1 1))
 		(rotate (xyz 0 0 0))
 	)
 )

@@ -1,5 +1,0 @@
-#VRML V2.0 utf8
-# Ferrita FB1 Laird 28L0138-40R-10 cuerpo 8.89x3.51mm
-Transform { translation 6.35 0 1.9 rotation 0 0 1 1.5708 children [ Shape { appearance Appearance { material Material { diffuseColor 0.15 0.15 0.15 } } geometry Cylinder { radius 1.755 height 8.89 } } ] }
-Transform { translation 0.95 0 1.2 children [ Shape { appearance Appearance { material Material { diffuseColor 0.8 0.8 0.8 } } geometry Box { size 1.9 0.64 0.64 } } ] }
-Transform { translation 11.75 0 1.2 children [ Shape { appearance Appearance { material Material { diffuseColor 0.8 0.8 0.8 } } geometry Box { size 1.9 0.64 0.64 } } ] }
