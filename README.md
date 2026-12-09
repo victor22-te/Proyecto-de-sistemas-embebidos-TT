@@ -5,58 +5,56 @@ terminal **“Prototipo de sistema didáctico de banda transportadora para
 enseñanza y capacitación en automatización industrial mediante PLC”**
 (IPN-UPIIH).
 
-> **Estado al 7 de diciembre de 2026: revisión 1.0, diseño por iniciar,
-> bloque por bloque.**
+> **Estado al 8 de diciembre de 2026: revisión 1.1 — Esquemático capturado y
+> verificado en ERC (`0` errores, `1` warning esperado `SHARP_AI0`); motor
+> trifásico + VFD confirmados; layout y Gerbers BLOQUEADOS hasta validar
+> footprints provisionales con calibrador y hardware real.**
 >
-> Este README es la especificación de trabajo de la PCB. No es el
-> esquemático, no es el layout y no autoriza mandar a fabricar nada todavía.
+> Este README es la especificación viva de trabajo de la PCB y de su arnés
+> externo hacia el gabinete del PLC y del variador de frecuencia (VFD). No
+> autoriza mandar a fabricar la placa todavía.
 >
-> Cada dato está marcado como **CONFIRMADO**, **PROPUESTA** o **PENDIENTE**.
-> Lo marcado como propuesta o pendiente no está congelado y no debe
-> capturarse en KiCad como si ya estuviera decidido.
+> Cada dato está marcado como **CONFIRMADO**, **PROVISIONAL** o **PENDIENTE**.
+> Lo marcado como provisional o pendiente no está congelado para fabricación
+> hasta verificarse físicamente contra los componentes comprados.
 
-## Cambio principal de la revisión 1.0
+## Cambio principal de la revisión 1.1 (Motor trifásico + VFD confirmados)
 
-El motorreductor de la banda se trata, como hipótesis de trabajo, como
-**motor AC**. La ficha parecida que encontró Victor es de un motorreductor
-WEG colineal de 0.5 HP, 110/220 V, pero **no es la placa física del motor
-comprado**. Victor ya pidió la información al vendedor.
+Quedó **CONFIRMADO** el motor de la banda transportadora y su ruta principal de
+control:
 
-Consecuencias de diseño:
-
-- La potencia del motor queda **fuera de la PCB**, en el gabinete de
-  potencia.
-- En la PCB no entra 110/220 V. Nada de AC en la tarjeta de interfaz.
-- El BTS7960/IBT-2 sale del diseño principal. Solo volvería si la placa
-  física confirma un motor DC dentro de su rango, aproximadamente 6 a 27 V
-  para el módulo.
-- El STM32 ya no genera PWM para el motor ni lee R_IS/L_IS.
-- El PLC controla el motor directamente mediante contactores o variador de
-  frecuencia, según las fases reales del motor.
-- El STM32 observa marcha y dirección para telemetría, controla los servos
-  y traduce las señales de visión hacia el PLC.
-
-Esto cambia el diseño principal del extenso: driver del motor, función del
-STM32, borneras, falla del driver, guardamotor, presupuesto y ladder deben
-actualizarse cuando el vendedor confirme la placa. Las entradas y salidas
-del PLC sí alcanzan, como se cuenta en la sección 5.
+- **Motor confirmado:** **U.S. Motors / Emerson `0.50 HP` (`0.37 kW`), AC
+  trifásico, `208/230/460 V`, `1745 rpm`, armazón `56C`**.
+- **Ruta principal de potencia y control:** **`PLC → VFD → motor trifásico`**
+  cableado en **baja tensión `208–230 V` trifásica**. Ya **no** es hipótesis AC
+  ni contactor como ruta principal.
+- **Separación total respecto a la PCB:** La potencia del motor y el variador
+  de frecuencia (VFD) quedan **fuera de la PCB**, en el gabinete de potencia.
+  En `pcb-interfaz` no entra `110/208/220/230 V AC`.
+- **Descarte definitivo de `BTS7960`:** El módulo `BTS7960/IBT-2` y las señales
+  DC (`RPWM`, `LPWM`, `R_EN`, `L_EN`, `R_IS`, `L_IS`) quedan descartados del
+  diseño.
+- **Rol del STM32 y de `CH4`:** El STM32 observa marcha (`Q1.1`) y dirección
+  (`Q0.1`) para telemetría, genera el PWM de los 2 servos `MG995`, traduce
+  color/QR hacia el PLC (`CH1`–`CH3`) y gobierna **`CH4` como relé fail-safe
+  `NO` en la cadena de falla general (`I1.1`)**, manteniéndolo **apagado
+  durante reset/arranque** gracias a resistencias pull-down base-emisor de
+  `10 kΩ` (`0805`) en `Q1`–`Q4` y energizándolo únicamente cuando el firmware
+  confirma sistema sano con **watchdog** activo.
 
 ## Fuentes de esta especificación
 
-- Diseño detallado v6 del trabajo terminal, en especial las secciones de
-  arquitectura, PCB, EMI/EMC y mapa de puertos.
+- Diseño detallado v6 del trabajo terminal (arquitectura, PCB, EMI/EMC y mapa
+  de puertos).
 - Documento de Embebido alineado al extenso, commit `6f17a90` del repo
   `victor22-te/Trabajo-Terminal-Estructura-`.
-- Decisiones de Victor del 7 de diciembre de 2026 en el chat
-  **Sistemas embebidos — TT**.
-- Práctica previa en KiCad `Led-prueba`, terminada el 7 de diciembre de
-  2026 con ERC y DRC en cero. Esa práctica validó el flujo de KiCad; no
-  forma parte de esta PCB.
-
-Si este README y el extenso se contradicen, el extenso debe corregirse con
-la placa real del motor y este README se alinea después. Mientras el motor
-no esté confirmado, la parte AC de este documento es hipótesis de trabajo,
-no hecho cerrado.
+- Decisiones de Victor del 7 y 8 de diciembre de 2026 en **Sistemas embebidos
+  — TT** (confirmación de motor U.S. Motors/Emerson `0.50 HP` trifásico
+  `208/230/460 V` armazón `56C`, control `PLC → VFD → motor`, pull-downs
+  `10 kΩ` base-emisor en `Q1`–`Q4`, lógica fail-safe + watchdog de `CH4` y
+  definición del arnés externo).
+- Práctica previa en KiCad `Led-prueba` (7 de diciembre de 2026, ERC y DRC en
+  cero), que validó el flujo de trabajo con KiCad 10.
 
 ---
 
@@ -64,565 +62,407 @@ no hecho cerrado.
 
 ### Qué es
 
-Es la **tarjeta de interfaz de baja tensión** del sistema. Une en una sola
-placa:
+Es la **tarjeta de interfaz de baja tensión (`24 V DC / 6 V / 5 V / 3.3 V`)**
+del sistema. Une en una sola placa:
 
-- STM32 Nucleo-F401RE en socket hembra, reemplazable.
-- ESP32-S3 en socket hembra, como pasarela WiFi/MQTT de telemetría.
-- Entradas de comando del PLC, aisladas con optoacopladores PC817 DIP.
-- Salidas hacia el PLC mediante etapa de relés armada en la propia PCB.
-- Alimentación de lógica, relés, sensor Sharp y servos.
-- Borneras de campo y potencia de baja tensión.
-- Indicación por LED.
-
-La idea es dejar el prototipo sin protoboard y sin cables jumper sueltos en
-campo y potencia.
+- **STM32 Nucleo-F401RE** en dos sockets hembra `2×19` (`J17` `CN7` y `J18`
+  `CN10`), reemplazable y alimentada por `E5V`.
+- **ESP32-S3** en socket hembra (`U7`), como pasarela WiFi/MQTT de telemetría
+  con antena libre.
+- **4 entradas de comando/observación desde el PLC (`24 V` → `3.3 V`)**,
+  aisladas galvánicamente con optoacopladores **PC817 DIP-4** (`GND_PLC`
+  separado de `GND`).
+- **4 salidas hacia el PLC mediante etapa de relés (`CH1`–`CH4`)** armada en la
+  propia PCB con `BC337` (`TO-92`), resistencia de base `1 kΩ` (`0805`),
+  **pull-down base-emisor `10 kΩ` (`0805`)**, diodo flyback `1N4007` (`DO-41`)
+  y LED indicador con `330 Ω` (`0805`).
+- **Alimentación protegida de baja tensión:** entrada `24 V DC`, fusible lento
+  `4 A` (pendiente de verificar frente a bloqueo de servos), diodo Schottky
+  contra polaridad inversa, TVS y ferrita $\ge 3\text{ A}$, interconexión por
+  borneras hacia buck `LM2596` (`+5 V / 3 A`) y dos bucks `XL4015` (`6 V / 5 A`
+  cada uno, uno por servo), más regulador `AMS1117-3.3` (`SOT-223`) para lógica
+  `+3.3 V`.
+- **Reserva I2C1 (`J16`)** con pull-ups de `4.7 kΩ` (`0805`) para sensor
+  `VL53L0X` futuro.
+- **Borneras de campo** (`KF301` paso `5.00 mm` provisionales) para `24 V`,
+  PLC, servos `MG995` y sensor analógico `Sharp GP2Y0A21YK0F`.
 
 ### Qué no es
 
 Esta PCB no es:
 
-- Una placa con STM32 o ESP32 soldados directamente. Ambos micros van en
-  sockets hembra para poner y quitar.
-- La tarjeta de potencia del motor. No lleva contactor, variador, BTS7960
-  ni corriente del motor.
-- Una placa de 110/220 V. La alimentación de entrada de la PCB es 24 V DC.
-- Una placa de visión. No lleva OV2640 ni procesa imagen.
-- Una PCB custom con STM32 y ESP32 integrados en silicio. Eso queda como
-  fase futura.
-
-### Fuera de alcance del prototipo
-
-- Visión en placa con OV2640 o Edge AI.
-- Modbus RTU RS-485 como enlace principal.
-- Pallet, empaque, motor NEMA y encoder.
-- Variador de frecuencia armado por el equipo.
-- Control de velocidad del motor desde el STM32.
+- Una placa con STM32 o ESP32 soldados directamente en silicio. Ambos módulos
+  van en sockets hembra.
+- La etapa de potencia del motor: **no lleva VFD, contactores, guardamotor,
+  `BTS7960` ni corriente del motor**.
+- Una placa con tensión de red AC (`110/208/220/230/460 V AC`). La tensión
+  máxima en la PCB es `24 V DC`.
+- Una placa de procesamiento de visión (no lleva cámara `OV2640`).
 
 ---
 
 ## 2. Arquitectura general
 
 ```text
-                         ┌──────────────────────────────┐
-Webcam ─► computadora ─► │ STM32 Nucleo-F401RE          │
-  color y QR por USB     │  - servos MG995 por PWM      │
-                         │  - relés CH1-CH3 al PLC      │
-                         │  - telemetría por UART       │
-                         └──────────────┬───────────────┘
-                                        │
-PLC Siemens S7-1200 ── PC817 ───────────┤ comandos
-PLC Siemens S7-1200 ◄── relés ──────────┘ color y QR
+                         ┌─────────────────────────────────────────┐
+Webcam ─► Computadora ─► │ STM32 Nucleo-F401RE (en pcb-interfaz)   │
+  color y QR por USB     │  - PWM servos MG995 (PB6, PB7)          │
+                         │  - Relés CH1-CH3 al PLC (color y QR)    │
+                         │  - Relé CH4 fail-safe NO + watchdog     │
+                         │  - Telemetría UART6 (PC6/PC7)           │
+                         └───────────────────┬─────────────────────┘
+                                             │
+PLC Siemens S7-1200 ── Q0.7,Q1.0,Q1.1,Q0.1 ─►├─ PC817 (24V → 3.3V, GND_PLC aislado)
+PLC Siemens S7-1200 ◄─ I0.6,I0.7,I1.0,I1.1 ──┴─ Contactos secos NO CH1-CH4
 
-PLC ─► contactores o VFD, fuera de la PCB ─► motorreductor AC
-PLC ◄─ falla de guardamotor o VFD
-Paro de emergencia ─► corte por hardware del mando del motor
+PLC S7-1200 ── FWD, REV, Preset 0/1 ──► VFD (fuera de PCB) ──► Motor U.S. Motors/Emerson
+PLC S7-1200 ◄─ Contacto falla VFD ──────┘   (208-230 V 3~)     0.50 HP, 3~, 1745 rpm, 56C
+Paro de emergencia (E-Stop) ──────────► Corte por hardware de habilitación del VFD (STO/EN)
 
-STM32 ── UART ─► ESP32-S3 ─► WiFi/MQTT ─► telemetría
-Sharp GP2Y0A21YK0F ─► señal analógica directa a AI0 del PLC
-HMI Delta DOP-107WV ◄─ Modbus TCP ─► PLC
+STM32 ── UART1 (GPIO18/17) ─► ESP32-S3 ─► WiFi/MQTT ─► Telemetría
+Sharp GP2Y0A21YK0F (5V/GND en PCB) ─► SHARP_AI0 directo a AI0+ del PLC (ref. GND ↔ 2M)
+HMI Delta DOP-107WV ◄─ Modbus TCP (puerto 502) ─► PLC S7-1200
 ```
 
 ### Jerarquía de control
 
-**CONFIRMADO:** el PLC gobierna por encima del microcontrolador.
+**CONFIRMADO:** el PLC gobierna la secuencia industrial por encima del
+microcontrolador:
 
-- El PLC manda la secuencia.
-- El STM32 ejecuta comandos, genera PWM de servos y traduce señales.
-- La ESP32-S3 solo es pasarela WiFi/MQTT de telemetría.
-- La computadora procesa visión: clasificación de color y decodificación QR.
-- El motor AC lo manda el PLC desde el gabinete de potencia.
+- El **PLC S7-1200** gobierna el **VFD** (marcha adelante, marcha reversa y
+  velocidades preset), supervisa la cadena de falla general (`I1.1`, que une en
+  serie la falla del VFD y el contacto `NO` fail-safe de `CH4`) y comanda los
+  desviadores.
+- El **paro de emergencia** corta por hardware la habilitación del VFD.
+- El **STM32** acciona los servos `MG995` bajo permiso del PLC, reporta
+  clasificación de visión al PLC, mantiene cerrado `CH4` solo mientras el
+  sistema embebido esté sano (supervisado por watchdog) y observa marcha y
+  dirección del motor hacia el VFD para telemetría.
+- La **ESP32-S3** actúa exclusivamente como pasarela WiFi/MQTT.
 
 ### Equipos principales
 
 | Equipo | Dato | Estado |
 |---|---|---|
-| PLC | Siemens S7-1200 CPU 1214C AC/DC/RLY, `6ES7 214-1BG40-0XB0` | CONFIRMADO |
-| HMI | Delta DOP-107WV, Modbus TCP, `MB_SERVER`, puerto 502 | CONFIRMADO |
-| Microcontrolador | STM32 Nucleo-F401RE en socket hembra | CONFIRMADO |
-| Pasarela | ESP32-S3 en socket hembra, antena libre | CONFIRMADO familia; devkit PENDIENTE |
-| Servos | 2× MG995, compuerta y desviador | CONFIRMADO |
-| Sensor de altura | Sharp GP2Y0A21YK0F a AI0 del PLC | CONFIRMADO |
-| Motorreductor | 1/2 HP, hipótesis AC | PENDIENTE placa física |
-| Control del motor | Contactor o VFD fuera de la PCB | PENDIENTE según fases |
+| PLC | Siemens S7-1200 CPU 1214C AC/DC/RLY, `6ES7 214-1BG40-0XB0` | **CONFIRMADO** |
+| HMI | Delta DOP-107WV, Modbus TCP, `MB_SERVER`, puerto 502 | **CONFIRMADO** |
+| Motor | U.S. Motors / Emerson `0.50 HP`, AC trifásico, `208/230/460 V`, `1745 rpm`, armazón `56C` | **CONFIRMADO** |
+| Accionamiento | Variador de frecuencia (VFD) `>= 0.50 HP (0.37 kW)` fuera de la PCB, salida `208–230 V` `3~` | **CONFIRMADO** arquitectura / modelo exacto **PENDIENTE** |
+| Microcontrolador | STM32 Nucleo-F401RE en dos sockets hembra `2×19` (`J17`, `J18`) | **CONFIRMADO** placa / separación física **PENDIENTE** medir |
+| Pasarela | ESP32-S3 en socket hembra (`U7`), antena libre | **CONFIRMADO** familia / footprint y pinout real **PENDIENTE** |
+| Servos | 2× MG995, compuerta y desviador (`6 V`, capacidad total `10 A`) | **CONFIRMADO** rol / corriente bloqueo real **PENDIENTE** medir |
+| Sensor de altura | Sharp GP2Y0A21YK0F alimentado en PCB, salida directa a `AI0` del PLC | **CONFIRMADO** |
 
 ---
 
-## 3. Motor AC y control fuera de la PCB
+## 3. Motor AC trifásico y control por VFD fuera de la PCB
 
-### Hipótesis y límite
+### Datos confirmados del motor y conexión en baja tensión
 
-**PENDIENTE crítico:** falta la placa física del motor. Se necesita marca,
-modelo, voltaje, fases, Hz, corriente nominal, potencia, rpm de entrada y
-salida, torque, relación de reducción seleccionada, capacitor, número de
-cables, reversible y encoder.
+- **Marca:** U.S. Motors / Emerson.
+- **Potencia y velocidad:** `0.50 HP` (`0.37 kW`), `1745 rpm` nominales (4
+  polos a `60 Hz`).
+- **Alimentación nominal:** AC trifásico doble tensión `208/230/460 V`.
+- **Armazón mecánico:** NEMA `56C` (brida C acoplada al reductor de la banda).
+- **Configuración eléctrica en el prototipo:** La caja de bornes del motor se
+  conecta en el esquema de **baja tensión (`208–230 V` trifásica)** según su
+  placa de conexiones (9 puntas / doble estrella o doble triángulo según placa
+  impresa del motor), alimentada directamente desde las terminales `U / V / W`
+  del VFD más conductor de tierra física `PE` al chasis.
+- **Pendiente de levantar de la placa/gabinete:** corriente nominal exacta
+  (`FLA` a `208–230 V`) para parametrizar la protección térmica electrónica del
+  VFD, relación del reductor mecánico y modelo exacto del VFD comprado.
 
-La ficha WEG COLINEAL TAM17 que encontró Victor indica 110/220 V, 0.5 HP,
-engranes helicoidales, entrada de 1750 RPM y relaciones posibles de 5:1 a
-57:1. Eso apunta a motor AC de inducción, pero no confirma el motor de la
-banda comprada.
+### Ruta de control `PLC → VFD → Motor`
 
-### BTS7960
-
-El BTS7960/IBT-2 es puente H para **motor DC**. No sirve para motor AC
-monofásico ni trifásico, aunque voltaje y corriente parezcan estar dentro
-de los límites máximos de la hoja de datos.
-
-Esos límites son máximos absolutos, no operación normal. Si el motor es AC,
-el BTS7960 queda fuera y no se compra.
-
-### Opción A: AC monofásico con capacitor
-
-- Control por **contactor** y velocidad fija.
-- Un variador estándar no es la opción para este motor.
-- Reversa solo si el motor permite reconectar el devanado auxiliar.
-- Si hay reversa, contactores enclavados por ladder y por contactos
-  auxiliares NC.
-- Guardamotor ajustado a la corriente de placa.
-- Contacto auxiliar del guardamotor hacia la cadena de falla del PLC.
-
-### Opción B: AC trifásico, velocidad fija
-
-- Contactores de marcha y reversa con enclavamiento eléctrico y por ladder.
-- Guardamotor ajustado a la corriente de placa.
-- Es la opción asequible si la banda no necesita velocidad variable.
-
-### Opción C: AC trifásico, velocidad variable
-
-- Variador de frecuencia de 0.37 kW, entrada monofásica 220 V y salida
-  trifásica, si la alimentación disponible lo permite.
-- PLC hacia entradas digitales del VFD: RUN adelante, RUN reversa y
-  velocidades preset.
-- Contacto de falla del VFD hacia la cadena de falla del PLC.
-- Velocidad por preset, potenciómetro o entrada analógica del VFD. El
-  1214C no trae salida analógica integrada.
-
-### Variador propio
-
-**No se recomienda armar un VFD propio.** Un bus DC de unos 311 V, IGBT,
-drivers de compuerta, capacitores, protecciones, EMI y seguridad cuestan
-más en tiempo y riesgo que un variador genérico o usado.
-
-Precios observados en México el 7 de diciembre de 2026, solo referencia:
-
-- VFD nuevo de marca 0.5 HP: aproximadamente $5,089 a $5,535 MXN.
-- SINAMICS V20 0.37 kW: $5,535 MXN en una tienda.
-- VFD genérico o usado: zona aproximada de $2,500 a $4,500 MXN, con riesgo
-  de usado.
-- Contactor miniatura bobina 24 V: $1,020 MXN en una tienda.
-- Guardamotor Siemens: $1,623.67 MXN en una tienda; genéricos pueden bajar.
-
-Verificar existencia, envío e IVA antes de comprar.
-
-### Paro de emergencia
-
-**CONFIRMADO:** el paro de emergencia actúa por hardware. Corta el circuito
-de mando de contactores o la habilitación del VFD. No depende del STM32 ni
-del programa del PLC.
+- **RUN adelante (`FWD`):** salida del PLC `Q1.1` hacia entrada digital de
+  marcha adelante del VFD (y derivada en paralelo a `J1.3` de `pcb-interfaz`
+  para observación del STM32).
+- **RUN reversa (`REV`):** salida del PLC `Q0.1` hacia entrada digital de
+  marcha reversa/dirección del VFD (con enclavamiento mutuo en ladder y en
+  parámetros del VFD; derivada en paralelo a `J1.4` de `pcb-interfaz`).
+- **Velocidades preset:** salidas del PLC `Q0.2` y `Q0.3` hacia entradas
+  digitales multi-velocidad (`Preset Speed 1 / 2`) del VFD. El S7-1200 CPU
+  1214C no posee salida analógica integrada, por lo que las velocidades fijas
+  escalonadas por entradas digitales evitan módulos extra.
+- **Cadena de falla general (`I1.1`):** el contacto seco de falla/alarma del
+  VFD se conecta **en serie** con el contacto `NO` de `CH4` (`J15`) de
+  `pcb-interfaz` hacia `I1.1`. La cadena opera en lógica **fail-safe** (`1` =
+  sistema sano; `0` = falla de VFD, falla/reset del STM32 o cable abierto).
+- **Paro de emergencia por hardware:** corta físicamente la entrada de
+  habilitación por hardware del VFD (`STO` / `Enable` / circuito de habilitación
+  segura), deteniendo el par del motor sin depender del software del PLC ni del
+  STM32, además de notificar al PLC (`I1.2` o cadena de seguridad).
 
 ---
 
-## 4. Mapa de señales PLC y PCB
+## 4. Mapa de señales PLC y PCB (`pcb-interfaz`)
 
-### 4.1 Entradas a la PCB: PLC hacia STM32
+### 4.1 Entradas a la PCB: PLC hacia STM32 (Bloque 3)
 
-**CONFIRMADO:** 4 optoacopladores PC817 en encapsulado DIP, de 24 V a 3.3 V.
+**CONFIRMADO:** 4 optoacopladores `PC817` (`U2`–`U5`, `DIP-4`), resistencias
+limitadoras `R1`–`R4` de `3.3 kΩ` (`0805`, $\sim 6.9\text{ mA}$ @ `24 V`) y
+pull-ups `R5`–`R8` de `10 kΩ` (`0805`) a `+3V3`. Tierra de entrada `GND_PLC`
+(`J1.5`) **aislada galvánicamente** de `GND` lógico.
 
-| Señal PLC | Función | Pin STM32 | Estado |
-|---|---|---|---|
-| Q0.7 | Comando servo 1, compuerta | PC0 | CONFIRMADO |
-| Q1.0 | Comando servo 2, desviador | PC1 | CONFIRMADO |
-| Q1.1 | Marcha del motor, observación | PC2 | CONFIRMADO |
-| Q0.1 | Dirección del motor, observación | PC3 | CONFIRMADO |
+| Borne `J1` | Señal PLC | Función en el sistema | Pin STM32 | Lógica en GPIO | Estado |
+|---|---|---|---|---|---|
+| `J1.1` | `Q0.7` | Comando servo 1 (compuerta) | `PC0` (`J17-38`) | Activa en bajo (`24 V` → `0`) | **CONFIRMADO** |
+| `J1.2` | `Q1.0` | Comando servo 2 (desviador) | `PC1` (`J17-36`) | Activa en bajo (`24 V` → `0`) | **CONFIRMADO** |
+| `J1.3` | `Q1.1` | Observación de RUN adelante al VFD | `PC2` (`J17-35`) | Activa en bajo (`24 V` → `0`) | **CONFIRMADO** |
+| `J1.4` | `Q0.1` | Observación de RUN reversa al VFD | `PC3` (`J17-37`) | Activa en bajo (`24 V` → `0`) | **CONFIRMADO** |
+| `J1.5` | `0 V` (`M`) | Retorno aislado `GND_PLC` de `U2`–`U5` | *(Aislado)* | Referencia lado 24 V | **CONFIRMADO** |
 
-Salida del PC817 **activa en bajo**, aceptado por Victor:
+### 4.2 Salidas de la PCB: STM32 hacia PLC por relés `CH1`–`CH4` (Bloque 4)
 
-- PLC manda 24 V, el PC817 conduce y el GPIO del STM32 queda en bajo.
-- PLC en 0 V, pull-up a 3.3 V y el GPIO queda en alto.
+**CONFIRMADO (topología):** Etapa discreta en la PCB por cada canal (`K1`–`K4`
+`SRD-05VDC-SL-C` `5 V` provisional):
 
-Marcha y dirección ya no ordenan un driver desde el STM32. Sirven para que
-el STM32 sepa el estado del motor y lo reporte por telemetría.
+```text
+GPIO STM32 ──► R_base (1 kΩ, 0805) ──┬──► Base BC337 (Q1..Q4, TO-92)
+                                     │       ├── Emisor ──► GND
+                 R_pd (10 kΩ, 0805) ─┴──► GND└── Colector (`CHx_COIL_N`):
+                                                    ├── Bobina relé 5 V ──► +5V
+                                                    ├── Ánodo 1N4007 (cátodo a +5V)
+                                                    └── Cátodo LED 0805 ──► 330 Ω ──► +5V
 
-### 4.2 Salidas de la PCB: STM32 hacia PLC
+Contacto seco NO (COM / NO) ──► Bornera KF301 2 pos (J12..J15) ──► Entrada PLC
+```
 
-**CONFIRMADO:** etapa de relés armada en la propia PCB, no módulo comercial.
+| Canal | Relé / Bornera | Función | Entrada PLC | Pin STM32 | Estado |
+|---|---|---|---|---|---|
+| `CH1` | `K1` / `J12` | Color bit 0 (contacto `NO`) | `I0.6` | `PA6` (`J18-13`) | **CONFIRMADO** |
+| `CH2` | `K2` / `J13` | Color bit 1 (contacto `NO`) | `I0.7` | `PA7` (`J18-15`) | **CONFIRMADO** |
+| `CH3` | `K3` / `J14` | QR válido (contacto `NO`) | `I1.0` | `PB0` (`J17-34`) | **CONFIRMADO** |
+| `CH4` | `K4` / `J15` | Salud STM32 en cadena de falla (fail-safe `NO`) | `I1.1` (en serie con falla VFD) | `PB1` (`J18-24`) | **CONFIRMADO** |
 
-| Canal | Función | Entrada PLC | Pin STM32 | Estado |
+#### Regla obligatoria de seguridad y firmware para `CH4` (`K4` / `PB1`)
+
+1. **Apagado garantizado durante reset y arranque:** Durante `NRST`, power-on o
+   reprogramación SWD, `PB1` permanece en alta impedancia (`Hi-Z`). La
+   resistencia pull-down base-emisor **`R25` (`10 kΩ`, `0805`)** descarga la
+   base de `Q4` a `GND`, manteniendo `K4` **desenergizado** y el contacto `NO`
+   (`J15`) **abierto** (el PLC interpreta cadena abierta = condición de falla /
+   no listo).
+2. **Energización condicionada a sistema sano + watchdog:** El firmware
+   bare-metal del STM32 **no debe activar `PB1` al inicio del `main()` sin
+   validar primero reloj, periféricos, UART y lazo principal**, y debe operar
+   bajo supervisión de **watchdog por hardware (`IWDG` / `WWDG`)**. Solo cuando
+   el sistema embebido confirma estado sano se pone `PB1 = 1` (cerrando `J15`);
+   ante bloqueo de software, `HardFault`, caída de `+5V`/`+3V3` o disparo del
+   watchdog, `PB1` vuelve a `Hi-Z`/`0` y `K4` abre inmediatamente la cadena de
+   falla general `I1.1`.
+
+### 4.3 Servos `MG995` (Bloque 5)
+
+| Bornera | Señal PWM | Pin STM32 | Alimentación dedicada | Filtrado local en PCB |
 |---|---|---|---|---|
-| CH1 | Color bit 0 | I0.6 | PA6 | CONFIRMADO |
-| CH2 | Color bit 1 | I0.7 | PA7 | CONFIRMADO |
-| CH3 | QR válido | I1.0 | PB0 | CONFIRMADO |
-| CH4 | Reserva o falla del STM32 | I1.1, cadena de falla | PB1 | PROPUESTA |
+| `J2` | `PWM_SERVO1` | `PB6` (`TIM4_CH1`, `J18-17`) | `+6V_SERVO1` (`XL4015 #1` vía `J8`/`J9`) | `C1` (`100 nF`) + `C16` (`470 µF / 16 V` prov.) |
+| `J3` | `PWM_SERVO2` | `PB7` (`TIM4_CH2`, `J17-21`) | `+6V_SERVO2` (`XL4015 #2` vía `J10`/`J11`) | `C2` (`100 nF`) + `C17` (`470 µF / 16 V` prov.) |
 
-CH4 ya no es falla del driver BTS7960. La falla real del motor llega al PLC
-desde guardamotor o VFD. CH4 puede quedar como reserva o como falla del
-STM32/sistema dentro de la cadena de falla general. Su contacto NO/NC y
-estado seguro al perder alimentación siguen **PENDIENTES**.
+### 4.4 Sensor Sharp `GP2Y0A21YK0F` (Bloque 6)
 
-Etapa propuesta por canal:
+- Bornera `J4` (`1×03`): `+5V` (`J4.1`), `GND` (`J4.2`) y `SHARP_AI0` (`J4.3`)
+  con desacoplo local `C3` (`100 nF`) + `C4` (`10 µF`).
+- `SHARP_AI0` sale directamente por cable externo hacia la entrada analógica
+  `AI0` (`0+`) del PLC S7-1200, sin entrar al ADC del STM32 (produce el único
+  warning esperado de ERC: `isolated_pin_label`).
 
-```text
-GPIO STM32 ─► resistencia de base ─► BC337 o 2N2222 ─► bobina relé 5 V
-                                                        │
-                                                   diodo flyback
-                                                        │
-                                                   LED de canal
+### 4.5 Pasarela `ESP32-S3` y Reserva `I2C1` (Bloques 7 y 2)
 
-Contacto del relé ─► borneras ─► PLC
+- **`U7` (`ESP32-S3-DevKitC-1_PROV`):** Alimentado en `5V_IN` desde `+5V` con
+  `C12` (`100 nF`) + `C13` (`10 µF`); su salida `3V3` propia (`ESP_3V3`) solo se
+  desacopla localmente (`C14`, `C15`) sin unirse al `+3V3` del `AMS1117-3.3`.
+  Enlace serie cruzado: `STM32 PC6 (USART6_TX)` → `ESP GPIO18 (U1RXD)` y
+  `ESP GPIO17 (U1TXD)` → `STM32 PC7 (USART6_RX)`.
+- **Reserva `I2C1` (`J16`):** Socket `1×04` (`+3V3`, `GND`, `PB8/SCL`,
+  `PB9/SDA`) con pull-ups `R20` y `R21` de `4.7 kΩ` (`0805`) para sensor
+  `VL53L0X` futuro.
+
+---
+
+## 5. Arnés externo y cableado de gabinete (`PCB ↔ PLC ↔ VFD ↔ Motor`)
+
+### 5.1 Diagrama del arnés externo
+
+```mermaid
+flowchart LR
+    subgraph PSU24["Fuentes DC de Baja Tensión"]
+        F_PCB["Fuente 24 V DC PCB"]
+        F_PLC["Fuente 24 V DC Campo/PLC (+24V_PLC / M_PLC)"]
+    end
+
+    subgraph PCB["Tarjeta pcb-interfaz (Baja Tensión)"]
+        J5_B["J5: +24V / GND"]
+        J1_B["J1.1..4: Ánodos PC817 (Q0.7, Q1.0, Q1.1, Q0.1)<br/>J1.5: GND_PLC (aislado)"]
+        J12_14["J12..J14: Contactos NO CH1..CH3"]
+        J15_B["J15: Contacto NO CH4 (Salud STM32 + Watchdog)"]
+        J4_B["J4.1: +5V | J4.2: GND | J4.3: SHARP_AI0"]
+    end
+
+    subgraph PLC["PLC Siemens S7-1200 CPU 1214C AC/DC/RLY"]
+        Q_RLY["Salidas Relé (1L/2L = +24V_PLC):<br/>Q0.7, Q1.0, Q1.1, Q0.1, Q0.2, Q0.3"]
+        DI_PLC["Entradas Digitales (1M = M_PLC [Sinking rec.]):<br/>I0.6, I0.7, I1.0, I1.1 (Falla), I1.2 (E-Stop)"]
+        AI_PLC["Entrada Analógica AI0:<br/>AI0+ (0+) y Retorno 2M"]
+    end
+
+    subgraph ESTOP["Seguridad por Hardware"]
+        ES1["Paro de Emergencia NC #1"]
+        ES2["Paro de Emergencia NC #2"]
+    end
+
+    subgraph VFD_CAB["Gabinete de Potencia (Fuera de PCB)"]
+        VFD["Variador de Frecuencia (VFD 0.50 HP)<br/>DI: FWD, REV, Preset 1/2 | STO/EN | Relé Falla"]
+        MOT["Motor U.S. Motors / Emerson 0.50 HP<br/>3~, 1745 rpm, Armazón 56C<br/>Conectado en Baja Tensión 208-230 V 3~"]
+    end
+
+    F_PCB -->|"+24 V / GND"| J5_B
+    F_PLC -->|"+24V_PLC a 1L/2L"| Q_RLY
+    F_PLC -->|"M_PLC (0 V)"| J1_B
+    Q_RLY -->|"Q0.7, Q1.0, Q1.1, Q0.1 (+24 V)"| J1_B
+
+    F_PLC -->|"+24V_PLC a COM J12..J14 (modo Sinking PLC)"| J12_14
+    J12_14 -->|"NO → I0.6, I0.7, I1.0"| DI_PLC
+
+    F_PLC -->|"+24V_PLC"| J15_B
+    J15_B -->|"Serie cadena de falla"| VFD
+    VFD -->|"Contacto Falla VFD (cerrado=OK) → I1.1"| DI_PLC
+
+    J4_B -->|"J4.3 SHARP_AI0 → AI0+ (par trenzado)"| AI_PLC
+    J4_B -->|"J4.2 GND → 2M (referencia analógica común)"| AI_PLC
+
+    Q_RLY -->|"Q1.1=FWD, Q0.1=REV, Q0.2/Q0.3=Velocidades Preset"| VFD
+    ES1 -->|"Corta STO / Habilitación por hardware"| VFD
+    ES2 -->|"Estado E-Stop → I1.2"| DI_PLC
+    VFD -->|"U, V, W + PE (208-230 V 3~)"| MOT
 ```
 
-También puede usarse ULN2003A para los canales. Relé exacto de 5 V,
-transistor final, corriente de bobina y footprint siguen **PENDIENTES**.
+### 5.2 Tabla maestra de cableado del arnés externo
 
-Los relés solo conmutan señales lentas. El PWM de servos nunca pasa por
-relé.
-
-### 4.3 Servos
-
-| Señal | Pin STM32 | Función |
-|---|---|---|
-| PWM servo 1 | PB6 | TIM4_CH1 |
-| PWM servo 2 | PB7 | TIM4_CH2 |
-
-Cable estándar MG995 confirmado por imagen:
-
-- Naranja: PWM.
-- Rojo: VCC.
-- Café: GND.
-
-La imagen decía +5 V y el diseño usa riel de 6 V para servos. Antes de
-energizar hay que verificar el rango del servo exacto comprado y su
-corriente de bloqueo.
-
-### 4.4 Sharp
-
-- Sensor Sharp GP2Y0A21YK0F.
-- La PCB le da alimentación de 5 V, GND, desacoplo y bornera de 3
-  posiciones.
-- La señal analógica va directa a AI0 del PLC.
-- La señal no necesita entrar al STM32.
-
-### 4.5 ESP32-S3
-
-| Señal | Pin STM32 | Función |
-|---|---|---|
-| UART TX | PC6 | USART6_TX |
-| UART RX | PC7 | USART6_RX |
-
-ESP32-S3 en socket hembra, antena libre y sin cobre ni componentes que la
-tapen. Devkit exacto, pinout, footprint y alimentación exacta siguen
-**PENDIENTES**.
-
-### 4.6 Reservas del STM32
-
-- PA2/PA3: USART2 del ST-LINK.
-- PA5: LED LD2 de la Nucleo.
-- PC13: botón de usuario.
-- PA13/PA14: SWD.
-- PB5: LED de actividad propuesto.
-- PB8/PB9: I2C1 opcional para VL53L0X futuro.
-- PA0, PA1, PA8, PA9, PB10 y PB11 quedan libres al salir el BTS7960. No se
-  capturan como RPWM, LPWM, R_EN, L_EN, R_IS ni L_IS si se confirma AC.
-
-Firmware: **bare-metal con acceso directo a registros mediante punteros, no
-HAL/CubeMX**, preferencia permanente de Victor.
+| Subsistema | Origen (Equipo / Borne) | Destino (Equipo / Borne) | Señal / Tensión | Notas técnicas y criterio Sinking / Sourcing |
+|---|---|---|---|---|
+| **Común y entradas PC817** | Fuente `24 V` PLC (`+24V_PLC`) | PLC `1L` / `2L` (comunes salidas relé) | `+24 V DC` | Configura las salidas a relé del S7-1200 como *sourcing* (`+24 V` al cerrar). |
+| **Entradas PC817** | PLC `Q0.7`, `Q1.0`, `Q1.1`, `Q0.1` | `pcb-interfaz` `J1.1`, `J1.2`, `J1.3`, `J1.4` | `0 / 24 V DC` (`~6.9 mA`/canal) | `Q1.1` y `Q0.1` van en rama paralela hacia el VFD (observación STM32). |
+| **Retorno PC817** | `pcb-interfaz` `J1.5` (`GND_PLC`) | Fuente `24 V` PLC (`M_PLC` / `0 V`) | `0 V` aislado | Cierra corriente de los LEDs de `U2`–`U5`; **no unir** a `GND` dentro de la PCB. |
+| **Común DI PLC y CH1–CH3** | Fuente `24 V` PLC (`M_PLC` o `+24V_PLC`) | PLC `1M` y `pcb-interfaz` `J12.1`, `J13.1`, `J14.1` (`COM`) | `24 V DC` (contacto seco) | **Opción recomendada (PLC *sinking* / contacto *sourcing*):** `1M = M_PLC (0 V)` y `J12.1..J14.1 = +24V_PLC`. *(Alternativa PLC *sourcing* / contacto *sinking*: `1M = +24V_PLC` y `COM = M_PLC`; debe coincidir con sensores ópticos/inductivo del grupo `1M`)*. |
+| **Salidas CH1–CH3** | `pcb-interfaz` `J12.2`, `J13.2`, `J14.2` (`NO`) | PLC `I0.6` (color 0), `I0.7` (color 1), `I1.0` (QR OK) | `0 / 24 V DC` | Conmutación lenta de validación de visión hacia el PLC. |
+| **Cadena de falla (`CH4` + VFD)** | `+24V_PLC` *(o `M_PLC` si `1M=+24V`)* → `J15.1` (`CH4_COM`) → `J15.2` (`CH4_NO`) | En serie por contacto seco de falla del VFD (`FAULT` cerrado=sano) → PLC `I1.1` | `24 V DC` fail-safe | `I1.1 = 1` solo si STM32 está sano con watchdog **y** VFD sin alarma; cualquier falla o corte de cable abre `I1.1 = 0`. |
+| **Señal y referencia Sharp** | `pcb-interfaz` `J4.3` (`SHARP_AI0`) y `J4.2` (`GND`) | PLC `AI0+` (`0+`) y retorno analógico `2M` | `0.4–3.1 V` analógico + ref. `0 V` | Cable par trenzado/apantallado desde `J4.3`/`J4.2` hasta `AI0+`/`2M` del PLC para referencia común limpia sin lazo de corriente por `GND_PLC`. |
+| **Mando PLC → VFD** | PLC `Q1.1`, `Q0.1`, `Q0.2`, `Q0.3` | VFD `DI_FWD`, `DI_REV`, `DI_PRESET1`, `DI_PRESET2` | `24 V DC` | Si el VFD usa fuente `24 V` interna aislada (`DICOM`), usar grupo de relés `2L` del PLC dedicado a `DICOM` o relé auxiliar para no cruzar fuentes. |
+| **Paro de emergencia** | Botón E-Stop (Canal `NC #1` / Canal `NC #2`) | `NC #1` → Borne `STO / ENABLE` del VFD; `NC #2` → PLC `I1.2` | Corte directo por hardware | Corta habilitación del VFD físicamente sin pasar por firmware ni ladder. |
+| **Potencia VFD → Motor** | Salida VFD `U/T1`, `V/T2`, `W/T3` + `PE` | Caja de bornes motor U.S. Motors/Emerson `0.50 HP` (`56C`) | **`208–230 V AC` trifásica** + `PE` | Motor puenteado en **baja tensión (`208–230 V`)**, nunca en `460 V`; tierra física continua al armazón `56C`. |
 
 ---
 
-## 5. Entradas y salidas del PLC
+## 6. Conteo actualizado de entradas y salidas del PLC (`CPU 1214C`)
 
-CPU 1214C: **14 entradas digitales, 10 salidas digitales y 2 entradas
-analógicas**.
+Capacidad integrada: **14 DI, 10 DO (relé) y 2 AI (`0–10 V`)**.
 
-### Entradas digitales
-
-Base sin botonera:
-
-- I0.0 a I0.4: 5 ópticos.
-- I0.5: inductivo.
-- I0.6 e I0.7: color, 2 bits.
-- I1.0: QR válido.
-- I1.1: falla general.
-- I1.2: paro de emergencia actuado.
-
-Total: **11 de 14**. Sobran 3 entradas.
-
-Con botonera de 4 funciones y paro integrado en la cadena de falla general:
-**14 de 14**. No sobra ninguna entrada.
-
-La falla de guardamotor o VFD entra en la cadena de falla general I1.1, sin
-consumir una entrada extra. Retroalimentación de contactor o VFD en marcha
-solo cabe si no se usa la botonera completa.
-
-### Salidas digitales
-
-Base:
-
-- Q0.0: contactor de potencia o habilitación.
-- Q0.1: dirección del motor.
-- Q0.4 a Q0.6: pilotos verde, ámbar y rojo.
-- Q0.7: servo 1.
-- Q1.0: servo 2.
-- Q1.1: marcha del motor.
-
-Total base: **8 de 10**. Sobran Q0.2 y Q0.3.
-
-Con contactor AC, marcha y reversa reutilizan Q1.1 y Q0.1. Total **8 de
-10**.
-
-Con VFD, RUN adelante, RUN reversa y dos velocidades preset reutilizan
-Q1.1, Q0.1, Q0.2 y Q0.3. Total **9 de 10** sin habilitación separada, o
-**10 de 10** con Q0.0 como habilitación.
-
-### Entradas analógicas
-
-- AI0: Sharp GP2Y0A21YK0F.
-- AI1: libre.
-
-Total: **1 de 2**. La segunda entrada analógica no sirve como salida de
-velocidad para el VFD.
-
-Conclusión: **las entradas y salidas sí dan**. Lo que cambia es la función
-del STM32 y el bloque de potencia, no la capacidad del PLC.
+- **Entradas digitales (`11/14` sin botonera; `14/14` con botonera de 4 funciones y paro integrado):**
+  - `I0.0`–`I0.4`: 5 sensores ópticos.
+  - `I0.5`: sensor inductivo.
+  - `I0.6`, `I0.7`: `CH1`, `CH2` (color bits 0 y 1).
+  - `I1.0`: `CH3` (QR válido).
+  - `I1.1`: cadena de falla general (`CH4` STM32 en serie con contacto de falla del VFD).
+  - `I1.2`: estado de paro de emergencia (`NC #2`).
+- **Salidas digitales con VFD (`9/10` sin habilitación extra, o `10/10` con `Q0.0`):**
+  - `Q0.0`: habilitación general / permiso de mando al VFD (en serie después del E-Stop por hardware).
+  - `Q0.1`: `RUN reversa` al VFD + observación STM32 (`J1.4`).
+  - `Q0.2`, `Q0.3`: `Velocidad preset 1` y `Velocidad preset 2` al VFD.
+  - `Q0.4`–`Q0.6`: torreta/pilotos verde, ámbar y rojo.
+  - `Q0.7`: comando Servo 1 (`J1.1`).
+  - `Q1.0`: comando Servo 2 (`J1.2`).
+  - `Q1.1`: `RUN adelante` al VFD + observación STM32 (`J1.3`).
+- **Entradas analógicas (`1/2`):** `AI0` = `SHARP_AI0`; `AI1` = libre.
 
 ---
 
-## 6. Alimentación
+## 7. Alimentación y verificación pendiente de `F1` (`4 A` lento)
 
-### Entrada
+### Rieles capturados en `pcb-interfaz`
 
-- Entrada de PCB: 24 V DC por borneras.
-- Protección propuesta y aceptada en principio: fusible lento de 4 A,
-  TVS según tolerancia real de la fuente y voltaje máximo de los bucks,
-  ferrita de al menos 3 A y protección contra polaridad invertida.
-- Valores finales sujetos a fuente y reguladores comprados.
-
-### Rieles
-
-| Riel | Uso | Implementación propuesta | Estado |
+| Riel | Uso | Implementación en esquemático | Estado |
 |---|---|---|---|
-| +5 V | Relés, Sharp, lógica auxiliar | Módulo buck LM2596 5 V / 3 A por borneras | PROPUESTA |
-| +3.3 V lógica | STM32 y PC817 | AMS1117-3.3 SOT-223 | PROPUESTA |
-| +3.3 V ESP32-S3 | WiFi/MQTT | Regulador separado de al menos 1 A o regulador del devkit | PENDIENTE devkit |
-| +6 V servos | 2× MG995 | Capacidad total 6 V / 10 A | CONFIRMADO capacidad |
-| 24 V | Entrada y comandos PLC | Fuente externa | CONFIRMADO |
+| `+24V_PROT` | Entrada general PCB | `J5` + fusible lento `F1` (`4 A`) + Schottky `D3` + TVS `D4` + ferrita `FB1` ($\ge 3\text{ A}$) | Valor de `D4`/`FB1` y margen de `F1` **PENDIENTES** |
+| `+5V` | Relés `K1`–`K4`, Sharp, `E5V` Nucleo, `5V_IN` ESP32-S3, entrada `U6` | Módulo buck externo `LM2596` (`5 V / 3 A`) conectado por `J6`/`J7` | **PROVISIONAL** (verificar módulo real) |
+| `+3V3` | Lógica STM32 I/O pull-ups, `PC817`, `I2C1` | `AMS1117-3.3` (`U6`, `SOT-223`) con `10 µF + 100 nF` entrada y `22 µF + 100 nF` salida | **CONFIRMADO** (`C10` ESR **PROVISIONAL**) |
+| `ESP_3V3` | Riel interno del devkit `ESP32-S3` | Regulador propio del devkit alimentado desde `+5V`, desacoplo local `10 µF + 100 nF` | **PROVISIONAL** (verificar devkit real) |
+| `+6V_SERVO1/2` | `2× MG995` independientes | `2×` módulos buck `XL4015` (`6 V / 5 A` c/u, `10 A` total) por `J8`–`J11` + `470 µF + 100 nF` por canal | **PROVISIONAL** (verificar bucks, borneras y bloqueo real) |
 
-Implementación de servos propuesta: un módulo buck de 10 A por borneras o
-dos módulos XL4015 de 5 A, uno por servo. La segunda opción reparte calor y
-falla. Confirmar con compra real.
+### Verificación obligatoria del fusible lento `F1` (`4 A`)
 
-Comprar módulos buck por borneras sale más rentable que armar el buck
-discreto para una sola placa: chip, inductor, diodo, capacitores, área de
-PCB y disipación cuestan más en tiempo y riesgo.
+Antes de congelar el valor final de `F1`, debe medirse en banco la **corriente
+real de entrada a `24 V` de los dos módulos `XL4015` con ambos servos `MG995` en
+bloqueo simultáneo** más la carga de `+5 V` (`LM2596`):
 
-### Presupuesto de corriente estimado
+$$I_{24V,\text{pico}} = \frac{6\text{ V} \cdot (I_{\text{stall,S1}} + I_{\text{stall,S2}})}{\eta_{\text{XL4015}} \cdot 24\text{ V}} + \frac{5\text{ V} \cdot I_{5V,\text{máx}}}{\eta_{\text{LM2596}} \cdot 24\text{ V}}$$
 
-Estimación aceptada por Victor como realista:
-
-- +5 V: 0.7 a 1.2 A.
-- +3.3 V lógica sin ESP32-S3: 0.1 a 0.25 A.
-- ESP32-S3: hasta aproximadamente 0.6 A pico por WiFi.
-- Servos: 1 a 5 A en operación, capacidad de diseño 10 A.
-- Entrada 24 V de la PCB: 0.3 a 0.6 A normal y hasta aproximadamente 3 A
-  en bloqueo de servos.
-- La corriente del motor no pasa por la PCB.
+Además del régimen de bloqueo, debe verificarse el pulso transitorio de carga
+(*inrush*) de los capacitores de entrada de los módulos `XL4015`/`LM2596` y de
+`C5`/`C16`/`C17` frente a la curva $I^2 t$ del fusible `5×20 mm` lento (`4 A`).
 
 ---
 
-## 7. Bloques del esquemático
+## 8. Criterio híbrido SMD / THT
 
-Orden propuesto de captura, bloque por bloque:
-
-1. Alimentación: entrada 24 V protegida, buck 5 V, LDO 3.3 V, riel de
-   servos 6 V y alimentación ESP32-S3.
-2. Nucleo-F401RE en socket hembra.
-3. Entradas PLC hacia STM32 con 4× PC817 DIP.
-4. Salidas STM32 hacia PLC con etapa de relés CH1 a CH4 en la PCB.
-5. Servos MG995: 2× PWM y alimentación separada.
-6. Sharp: bornera de 3 posiciones y señal a AI0 del PLC.
-7. ESP32-S3 pasarela: socket hembra, UART y antena libre.
-8. Indicación: LED 5 V, LED 3.3 V, LED por canal y actividad serie.
-
-El bloque de driver del motor sale del esquemático si se confirma AC. No se
-capturan RPWM, LPWM, R_EN, L_EN, R_IS ni L_IS.
-
-### Indicación
-
-**CONFIRMADO:** LED con resistencia de 330 Ω como valor único.
-
-- Desde 5 V: aproximadamente 9 mA con LED rojo típico.
-- Desde 3.3 V: aproximadamente 4 mA con LED rojo típico.
-
-Unificar en 330 Ω simplifica la BOM.
+- **SMD permitido (ensamble con stencil y pistola de calor, sin horno):**
+  pasivos y LEDs **`0805`** (`R1`–`R25`, `C1`–`C4`, `C6`–`C9`, `C11`–`C15`,
+  `D1`, `D2`, `D6`, `D8`, `D10`, `D12`, `D13`) y regulador **`SOT-223`** (`U6`
+  `AMS1117-3.3`). Prohibido `0402`, `0603`, `QFN` o pitch fino.
+- **THT clásico:** `PC817` (`DIP-4`), relés `K1`–`K4`, `BC337` (`TO-92`),
+  diodos `1N4007` (`DO-41`), protecciones `F1`/`D3`/`D4`/`FB1`, capacitores
+  radiales `C5`/`C10`/`C16`/`C17`, sockets hembra (`J16`–`J18`, `U7`) y borneras
+  `KF301` paso **`5.00 mm`** (`J1`–`J15`; nunca usar `5.08 mm` por defecto).
 
 ---
 
-## 8. Borneras y conectores
+## 9. Pendientes explícitos que bloquean el Layout de la PCB
 
-**CONFIRMADO:** borneras para campo y potencia. Victor prefiere borneras
-porque los headers con jumpers traen ruido, se desconectan y hacen falsos
-contactos. Esto no elimina los sockets hembra soldados para los micros.
+No se debe iniciar el ruteo en `pcb-interfaz.kicad_pcb` ni generar Gerbers hasta
+cerrar con hardware real y calibrador:
 
-Base recalculada sin driver del motor: **24 posiciones**.
-
-| Grupo | Posiciones |
-|---|---:|
-| Entrada +24 V y 0 V | 2 |
-| Comandos PLC Q0.7, Q1.0, Q1.1, Q0.1 y común 0 V | 5 |
-| Contactos de relé CH1 a CH4, COM y salida | 8 |
-| Servos: PWM, 6 V y GND por servo | 6 |
-| Sharp: 5 V, GND y señal | 3 |
-| **Total base** | **24** |
-
-No incluye borneras extra si los bucks o la ESP32-S3 quedan fuera de la
-placa. El paso real comprado manda el footprint. Ojo: borneras KF301
-observadas son paso **5 mm**, no 5.08 mm.
-
-Tamaño de PCB abierto hasta capturar el esquemático, asignar footprints y
-optimizar en KiCad. La referencia previa de 160 × 100 mm no es medida
-congelada.
-
----
-
-## 9. Híbrido SMD y componentes clásicos
-
-**CONFIRMADO:** el laboratorio tiene stencil, pero no horno de reflujo. El
-ensamble SMD sería con pistola de calor.
-
-Victor quiere un híbrido entre SMD y clásicos para precio razonable y
-componentes fáciles de conseguir. Hay cosas en SMD que no son fáciles de
-conseguir.
-
-Regla de diseño:
-
-- SMD solo lo grande, barato y fácil de conseguir: resistencias y
-  capacitores **0805**, LED 0805 si conviene y AMS1117 **SOT-223**.
-- THT clásico para PC817 DIP, relés, BC337, borneras, sockets,
-  electrolíticos y potencia.
-- Nada de 0402, 0603, QFN ni pitch fino.
-- Nada que dependa de horno de reflujo controlado.
-
-Orden de ensamble propuesto:
-
-1. SMD con stencil y pistola de calor.
-2. THT.
-3. Plásticos sensibles al calor al final: relés, borneras, sockets y
-   electrolíticos.
+1. **Matrícula y footprint de `D4` (TVS) y `FB1` (ferrita $\ge 3\text{ A}$):**
+   definir número de parte exacto contra la tolerancia medida de la fuente de
+   `24 V` y el $V_{IN,\max}$ real de los módulos `LM2596` / `XL4015` comprados.
+2. **Verificación del fusible lento `F1` (`4 A`) y su portafusible:** medir
+   corriente real a `24 V` con los dos `XL4015` alimentando los servos `MG995`
+   en bloqueo y medir el paso físico del portafusible `5×20 mm` comprado.
+3. **Devkit `ESP32-S3` real comprado (`U7`):** confirmar cantidad de pines por
+   fila (`22` vs `20`), separación entre filas (`22.86 mm` vs `25.40 mm`),
+   pinout exacto (`5V`, `GND`, `GPIO17`, `GPIO18`) y dimensiones del voladizo de
+   antena para la zona libre de cobre (*keepout*).
+4. **Separación física de sockets de `Nucleo-F401RE` (`J17`, `J18`):** medir con
+   calibrador la distancia exacta centro-a-centro entre `CN7` y `CN10`
+   (`~60.96 mm` teóricos) y la holgura mecánica del conector USB del ST-LINK.
+5. **Relé exacto de `5 V` comprado (`K1`–`K4`):** confirmar modelo, geometría de
+   los 5 pines (`COM`, `NO`, `NC`, bobina) y resistencia real de bobina medida
+   con multímetro.
+6. **Borneras `KF301` (`J1`–`J15`) y corriente admisible para servos:** medir
+   paso exacto (`5.00 mm`), diámetro de pin, dimensiones de carcasa y verificar
+   la corriente continua/pico admisible en `J8`–`J11` y `J2`–`J3` para los
+   rieles de `6 V / 5 A` por servo (además de confirmar rango de `6 V` en los
+   `MG995` comprados).
+7. **Medidas físicas con calibrador de restantes componentes THT:** `D3`
+   (Schottky), capacitores radiales `C5`, `C10`, `C16`, `C17` y dimensiones/
+   barrenos de montaje en gabinete para los módulos `LM2596` y `2× XL4015`.
+8. **Datos finales de placa para parametrización en gabinete (fuera de PCB):**
+   corriente nominal `FLA` a `208–230 V` del motor U.S. Motors/Emerson `0.50 HP`
+   armazón `56C`, relación del reductor acoplado y modelo exacto del VFD.
 
 ---
 
-## 10. Precios y criterio de compra
+## 10. Historial de revisiones
 
-Precios de referencia en tiendas mexicanas de electrónica, observados el 7
-de diciembre de 2026. No son cotización cerrada. Verificar existencia,
-envío e IVA antes de comprar.
-
-| Componente | Precio observado |
-|---|---:|
-| Módulo LM2596 3 A | $36 MXN |
-| Módulo XL4015 5 A | $40 a $52 MXN |
-| Módulo buck 10 A LB07 | $117 MXN |
-| AMS1117-3.3 SOT-223 | $3 MXN; $2.26 desde 25; $1.83 desde 100 |
-| PC817 DIP-4 | $4 MXN |
-| Relé SRD-05VDC-SL-C | $11 a $11.90 MXN |
-| BC337 TO-92 | $5 MXN |
-| Bornera KF301 2/3/4 pines, paso 5 mm | $3 a $5 MXN |
-| Resistencia 1/4 W | $0.40 MXN |
-| ESP32-S3 devkit | $180 MXN en una tienda |
-| Módulo BTS7960 IBT-2 | $145 MXN en una tienda; $280 a $315 MXN en otras |
-
-El BTS7960 no se compra hasta confirmar motor DC. Con hipótesis AC, queda
-fuera.
-
-Volumen solo en componentes baratos y universales: PC817, relés, BC337,
-AMS1117, resistencias, LED, capacitores, diodos, fusibles y borneras. No
-volumen en ESP32-S3, Nucleo ni servos; máximo un repuesto si el presupuesto
-lo permite.
-
----
-
-## 11. Proyecto KiCad y flujo de trabajo
-
-Ruta local propuesta:
-
-```text
-~/Repos/Trabajo-Terminal-Estructura-/Embebido/PCB-KiCad/
-```
-
-Nombre propuesto del proyecto:
-
-```text
-pcb-interfaz
-```
-
-No consta que Victor ya haya creado `pcb-interfaz` ni enviado captura de la
-hoja vacía.
-
-Flujo:
-
-1. Crear proyecto con plantilla `default`.
-2. Capturar esquemático bloque por bloque.
-3. Revisar ERC por bloque y al final.
-4. Asignar footprints después del esquemático.
-5. Descargar o dibujar footprints y verificarlos contra hardware real.
-6. Medir con calibrador Nucleo, ESP32-S3, bucks, relés y módulos.
-7. Actualizar PCB, colocar componentes y rutear.
-8. DRC en cero antes de pensar en fabricar.
-9. Vista 3D y revisión de antena ESP32-S3, sockets y borneras.
-10. Gerbers solo cuando los pendientes críticos estén cerrados.
-
-La práctica `Led-prueba` ya validó este flujo con LED, resistencia de
-330 Ω, ERC en cero, DRC en cero y vista 3D correcta.
-
----
-
-## 12. Seguridad
-
-- Nada de 110/220 V en la PCB de interfaz.
-- Potencia del motor en gabinete separado, con protección y paro por
-  hardware.
-- La corriente del motor no pasa por la PCB.
-- Servos con riel separado de 6 V y tierra común controlada.
-- Verificar rango de voltaje del MG995 exacto antes de energizar a 6 V.
-- No energizar bucks sin revisar polaridad, voltaje de salida y corriente.
-- No comprar BTS7960, contactor ni VFD hasta tener la placa del motor.
-- No mandar a fabricar con footprints sin verificar contra hardware real.
-
----
-
-## 13. Pendientes reales
-
-1. **Placa física del motor:** AC o DC, fases, voltaje, Hz, corriente,
-   potencia, rpm, torque, reducción, capacitor, cables, reversible y
-   encoder. Decide contactor contra VFD y cierra el bloque de potencia.
-2. **Crear proyecto KiCad `pcb-interfaz`** y enviar captura de hoja vacía.
-3. **Devkit exacto ESP32-S3:** placa, pinout, footprint, socket,
-   alimentación y antena.
-4. **Relé exacto de 5 V:** modelo, footprint, bobina, contacto NO/NC y
-   estado seguro de CH4.
-5. **Función final de CH4:** reserva o falla del STM32/sistema.
-6. **Implementación exacta de alimentación:** LM2596, XL4015 por servo o
-   buck 10 A, AMS1117 y regulador ESP32-S3.
-7. **Borneras exactas:** paso real, posiciones finales y corriente admisible.
-8. **Medidas reales con calibrador** de micros, bucks, relés y módulos.
-9. **MG995 exacto:** rango de voltaje y corriente de bloqueo.
-10. **Botonera sí o no:** decide si sobran entradas digitales del PLC.
-11. **Footprints exactos**, después del esquemático y contra hardware real.
-12. **Actualizar extenso, ladder y presupuesto** con motor AC fuera de la
-    PCB cuando el vendedor confirme.
-13. **Decidir si este README se sube al repo** en
-    `Embebido/PCB-KiCad/README.md` en commit nuevo o Victor lo coloca
-    localmente.
-14. **Subir o verificar las 19 figuras** a `Diseño/figuras/` en el repo.
-
----
-
-## 14. Historial de revisiones
-
-- Revisión 0.2, 7 de diciembre de 2026: decisiones de PC817 DIP activa en
-  bajo, MG995, ESP32-S3 en socket, buck de servos 6 V / 10 A, borneras,
-  LED 330 Ω, precios e híbrido SMD/THT.
-- Revisión 1.0, 7 de diciembre de 2026: hipótesis de motor AC, potencia
-  fuera de la PCB, BTS7960 fuera del diseño principal, PLC controla
-  contactor o VFD, STM32 observa marcha y dirección, conteo de E/S del PLC
-  y borneras recalculadas a 24 posiciones base.
+- **Revisión 0.2 (7 de diciembre de 2026):** decisiones de `PC817` `DIP-4`
+  activa en bajo, `MG995`, `ESP32-S3` en socket, riel de servos `6 V / 10 A`,
+  borneras, LED con `330 Ω`, precios de referencia e híbrido SMD/THT.
+- **Revisión 1.0 (7 de diciembre de 2026):** hipótesis inicial de motor AC con
+  potencia fuera de la PCB, salida de `BTS7960`, captura completa de bloques
+  1–8 en KiCad 10 y corrección de orientación de `D5`–`D12` en PR #1.
+- **Revisión 1.1 (8 de diciembre de 2026):** confirmación del motor
+  **U.S. Motors / Emerson `0.50 HP`, AC trifásico `208/230/460 V`, `1745 rpm`,
+  armazón `56C`** controlado mediante **`PLC → VFD → motor`** en baja tensión
+  `208–230 V` trifásica; adición de pull-downs `10 kΩ` `0805` base-emisor
+  (`R22`–`R25`) en `Q1`–`Q4`; especificación de apagado en reset y watchdog para
+  `CH4`; documentación completa del arnés externo y verificación ERC actualizada
+  (`0` errores, `1` warning esperado en `SHARP_AI0`).

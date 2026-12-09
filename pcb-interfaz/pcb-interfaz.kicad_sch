@@ -8047,6 +8047,46 @@
 			(embedded_fonts no)
 		)
 	)
+	(junction
+		(at 303.53 50.8)
+		(diameter 0)
+		(uuid "98cc8bc6-2756-458c-b5eb-87f05326083b")
+	)
+	(junction
+		(at 303.53 104.14)
+		(diameter 0)
+		(uuid "2e66c7a9-eaef-450d-b277-604b335d67d9")
+	)
+	(junction
+		(at 303.53 157.48)
+		(diameter 0)
+		(uuid "5062f11f-5202-4321-97ec-6a81748b9b15")
+	)
+	(junction
+		(at 303.53 210.82)
+		(diameter 0)
+		(uuid "176c5519-937b-445c-82ac-e9efbd5332c5")
+	)
+	(junction
+		(at 303.53 50.8)
+		(diameter 0)
+		(uuid "f7a2d8e2-3a17-4fb4-b216-620635a463b4")
+	)
+	(junction
+		(at 303.53 104.14)
+		(diameter 0)
+		(uuid "966eecad-690b-41a6-a405-9ba2041dbcc6")
+	)
+	(junction
+		(at 303.53 157.48)
+		(diameter 0)
+		(uuid "7bf980cc-5ab1-486c-9bf1-8e8f63033993")
+	)
+	(junction
+		(at 303.53 210.82)
+		(diameter 0)
+		(uuid "79c299a2-800e-45e1-9537-f182166b4cae")
+	)
 	(no_connect
 		(at 179.07 217.17)
 		(uuid "00392fd7-39f8-453a-84d8-c704817a8308")
@@ -10637,6 +10677,62 @@
 		)
 		(uuid "b2eea223-65d5-4d0d-aba5-516dab6b4f03")
 	)
+	(wire
+		(pts
+			(xy 303.53 50.8)
+			(xy 303.53 55.88)
+		)
+		(uuid "d552762f-412c-482b-8ece-35149e8fb4a5")
+	)
+	(wire
+		(pts
+			(xy 303.53 63.5)
+			(xy 303.53 66.04)
+		)
+		(uuid "1e8b4bbe-ae48-4143-8d51-9950dbb55119")
+	)
+	(wire
+		(pts
+			(xy 303.53 104.14)
+			(xy 303.53 109.22)
+		)
+		(uuid "d2f9ddf6-0521-48a7-9ed0-f9c8f7eeeb9e")
+	)
+	(wire
+		(pts
+			(xy 303.53 116.84)
+			(xy 303.53 119.38)
+		)
+		(uuid "601e9960-4983-4605-9990-862bdc82a628")
+	)
+	(wire
+		(pts
+			(xy 303.53 157.48)
+			(xy 303.53 162.56)
+		)
+		(uuid "edb2f956-1e5f-47b6-99d3-f49549f98475")
+	)
+	(wire
+		(pts
+			(xy 303.53 170.18)
+			(xy 303.53 172.72)
+		)
+		(uuid "de8e5248-fac9-4e37-8752-af8ad8d9626a")
+	)
+	(wire
+		(pts
+			(xy 303.53 210.82)
+			(xy 303.53 215.9)
+		)
+		(uuid "c13d4145-1b1d-4315-90a2-7273366e697e")
+	)
+	(wire
+		(pts
+			(xy 303.53 223.52)
+			(xy 303.53 226.06)
+		)
+		(uuid "6435f3de-079a-495f-99d4-9d8be3746e8f")
+	)
 	(text "BLOQUE 3: ENTRADAS PLC 24V -> 3.3V (4x PC817 DIP-4, ACTIVA EN BAJO)"
 		(at 17.78 17.78 0)
 		(effects
@@ -10670,8 +10766,8 @@
 		)
 		(uuid "a69a5cf8-1d5f-49fb-b054-84a3a63b24b6")
 	)
-	(text "BLOQUE 4: RELES CH1-CH4 [SRD-05VDC-SL-C PROV, BC337+1k, CH4=FALLA FAIL-SAFE NO]"
-		(at 290.83 20.32 0)
+	(text "BLOQUE 4: RELES CH1-CH4 [SRD-05VDC-SL-C PROV, BC337+1k+10k B-E, CH4=FALLA FAIL-SAFE NO]"
+		(at 279.4 20.32 0)
 		(effects
 			(font
 				(size 1.5 1.5)
@@ -10680,6 +10776,16 @@
 			(justify left bottom)
 		)
 		(uuid "a7f6e6c5-9993-4a33-bc60-0e27a5d66b47")
+	)
+	(text "NOTA CH4 (K4/PB1): R22-R25 (10k 0805 B-E) mantienen Q1-Q4 apagados en RESET/boot.\nFirmware STM32 solo energiza CH4 tras autodiagnostico OK + watchdog activo."
+		(at 290.83 234.95 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b47d19e2-5c81-4f39-9a14-2c68e0f173b5")
 	)
 	(text "BLOQUE 1: ALIMENTACION 24V DC -> +5V (LM2596), +3V3 (AMS1117), +6V SERVOS (2x XL4015 5A) [TVS/FERRITA/KF301 P5.0mm PROV]"
 		(at 17.78 180.34 0)
@@ -10702,6 +10808,39 @@
 			(justify left bottom)
 		)
 		(uuid "09e7d6bb-15f2-492c-9404-e3857343b009")
+	)
+	(text "BLOQUE 2: NUCLEO-F401RE (2x SOCKET 2x19 PROV: J17=CN7, J18=CN10)\n[E5V=+5V, JP5=E5V, JP1=OFF | SEPARACION CN7-CN10 PENDIENTE DE MEDIR]"
+		(at 107.95 71.12 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "71a518f1-295b-4546-a270-870207d2d734")
+	)
+	(text "BLOQUE 5: SERVOS MG995 (2x 6V/5A)"
+		(at 236.22 33.02 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "cf786097-39af-4b44-9ce5-457f44e51b05")
+	)
+	(text "BLOQUE 6: SHARP GP2Y0A21 -> AI0 PLC"
+		(at 236.22 93.98 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "f96f1961-294f-4698-83b7-3e6edf5f8606")
 	)
 	(label "GND"
 		(at 259.08 73.66 180)
@@ -12583,22 +12722,47 @@
 		)
 		(uuid "d4e2134b-f209-4a20-b134-a9bb9b776944")
 	)
-	
-  (text "BLOQUE 2: NUCLEO-F401RE (2x SOCKET 2x19 PROV: J17=CN7, J18=CN10)\n[E5V=+5V, JP5=E5V, JP1=OFF | SEPARACION CN7-CN10 PENDIENTE DE MEDIR]"
-    (at 107.95 71.12 0)
-    (effects (font (size 1.5 1.5) (bold yes)) (justify left bottom))
-    (uuid "71a518f1-295b-4546-a270-870207d2d734")
-  )
-  (text "BLOQUE 5: SERVOS MG995 (2x 6V/5A)"
-    (at 236.22 33.02 0)
-    (effects (font (size 1.5 1.5) (bold yes)) (justify left bottom))
-    (uuid "cf786097-39af-4b44-9ce5-457f44e51b05")
-  )
-  (text "BLOQUE 6: SHARP GP2Y0A21 -> AI0 PLC"
-    (at 236.22 93.98 0)
-    (effects (font (size 1.5 1.5) (bold yes)) (justify left bottom))
-    (uuid "f96f1961-294f-4698-83b7-3e6edf5f8606")
-  )(symbol
+	(label "GND"
+		(at 303.53 66.04 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "87fc93a8-2b91-41d2-9273-7e1b08d4e470")
+	)
+	(label "GND"
+		(at 303.53 119.38 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f3f5d8fe-ac76-4627-ba0a-62413e9039ec")
+	)
+	(label "GND"
+		(at 303.53 172.72 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "c84e21a9-7f34-4b62-8d15-93a7b4e102c8")
+	)
+	(label "GND"
+		(at 303.53 226.06 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d19a53f4-6e28-49c7-a523-41f8e2c907d1")
+	)
+	(symbol
 		(lib_id "power:PWR_FLAG")
 		(at 40.64 205.74 0)
 		(unit 1)
@@ -20167,6 +20331,246 @@
 			(project "pcb-interfaz"
 				(path "/d32921cd-d4fd-4bfa-98b1-42c6c23386e4"
 					(reference "C17")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 303.53 59.69 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "8ef7b01e-1784-4ca1-b123-2dc1df06363e")
+		(property "Reference" "R22"
+			(at 305.562 59.69 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "10k"
+			(at 303.53 59.69 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+			(at 303.53 59.69 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 303.53 59.69 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 303.53 59.69 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "pcb-interfaz"
+				(path "/d32921cd-d4fd-4bfa-98b1-42c6c23386e4"
+					(reference "R22")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 303.53 113.03 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "42d6d6b5-3771-4675-bae7-9f72bfc305a1")
+		(property "Reference" "R23"
+			(at 305.562 113.03 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "10k"
+			(at 303.53 113.03 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+			(at 303.53 113.03 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 303.53 113.03 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 303.53 113.03 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "pcb-interfaz"
+				(path "/d32921cd-d4fd-4bfa-98b1-42c6c23386e4"
+					(reference "R23")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 303.53 166.37 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "92e25baf-a074-4fe9-a204-0177225f66e1")
+		(property "Reference" "R24"
+			(at 305.562 166.37 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "10k"
+			(at 303.53 166.37 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+			(at 303.53 166.37 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 303.53 166.37 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 303.53 166.37 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "pcb-interfaz"
+				(path "/d32921cd-d4fd-4bfa-98b1-42c6c23386e4"
+					(reference "R24")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 303.53 219.71 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "4cda0796-e18b-4e50-88a6-c13ae0896be7")
+		(property "Reference" "R25"
+			(at 305.562 219.71 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "10k"
+			(at 303.53 219.71 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+			(at 303.53 219.71 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 303.53 219.71 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 303.53 219.71 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "pcb-interfaz"
+				(path "/d32921cd-d4fd-4bfa-98b1-42c6c23386e4"
+					(reference "R25")
 					(unit 1)
 				)
 			)
