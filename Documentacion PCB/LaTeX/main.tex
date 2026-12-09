@@ -42,17 +42,33 @@
 \newcommand{\confirmado}{\textbf{CONFIRMADO}}
 \newcommand{\provisional}{\textbf{PROVISIONAL}}
 
-\title{\textbf{Diseño del sistema embebido y de la PCB de interfaz
-\texttt{pcb-interfaz}}\\[0.4em]
-\large Prototipo de sistema didáctico de banda transportadora para
-enseñanza y capacitación en automatización industrial mediante PLC}
-\author{Trabajo terminal --- IPN-UPIIH\\
-Documentación técnica del diseño embebido}
-\date{9 de diciembre de 2026}
 
 \begin{document}
 
-\maketitle
+\begin{titlepage}
+  \centering
+  {\large\bfseries INSTITUTO POLITÉCNICO NACIONAL\par}
+  \vspace{0.4em}
+  {\large UPIIH $\cdot$ UNIDAD PROFESIONAL INTERDISCIPLINARIA DE INGENIERÍA\par}
+  \vspace{0.8em}
+  \rule{\textwidth}{0.6pt}\par
+  \vspace{2.2cm}
+  {\LARGE\bfseries Diseño y desarrollo del sistema embebido y la tarjeta
+  electrónica de interfaz para el prototipo de sistema didáctico de banda
+  transportadora\par}
+  \vspace{1.2cm}
+  {\large Documentación técnica del diseño embebido\par}
+  \vspace{2.2cm}
+  {\large\bfseries PROYECTO DE SISTEMAS EMBEBIDOS\par}
+  \vspace{0.6em}
+  {\large Trabajo Terminal asociado\par}
+  \vspace{0.6em}
+  {\large Prototipo de sistema didáctico de banda transportadora para
+  automatización industrial mediante PLC\par}
+  \vfill
+  {\large Victor Francisco Villafaña Hernández\par}
+  \vspace{1cm}
+\end{titlepage}
 
 \begin{abstract}
 Este documento describe, con detalle de ingeniería, el diseño del sistema
@@ -190,13 +206,15 @@ descartado al confirmarse que el motor es AC trifásico: un puente~H es para
 motores DC y no puede accionar un motor de inducción trifásico, por más que
 sus límites de tensión y corriente parezcan ``estar en rango''.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
+  \resizebox{\textwidth}{!}{%
   \begin{tikzpicture}[
-      node distance=1.1cm and 1.4cm,
+      node distance=1.6cm and 2.2cm,
       caja/.style={draw, rounded corners, align=center, font=\small,
-                   minimum width=2.6cm, minimum height=0.9cm},
-      flecha/.style={-{Stealth[length=2.2mm]}, thick}]
+                   minimum width=2.7cm, minimum height=0.95cm},
+      flecha/.style={-{Stealth[length=2.2mm]}, thick},
+      etq/.style={font=\footnotesize, fill=white, inner sep=1.5pt}]
     \node[caja] (pc) {Computadora\\visión: color y QR};
     \node[caja, right=of pc] (stm) {STM32\\Nucleo-F401RE};
     \node[caja, right=of stm] (plc) {PLC S7-1200\\CPU 1214C};
@@ -205,15 +223,17 @@ sus límites de tensión y corriente parezcan ``estar en rango''.
     \node[caja, below=of stm] (esp) {ESP32-S3\\WiFi/MQTT};
     \node[caja, below=of pc] (servos) {Servos MG995\\compuerta y desviador};
     \node[caja, below=of plc] (hmi) {HMI Delta\\Modbus TCP};
-    \draw[flecha] (pc) -- node[above,font=\footnotesize]{USB/serie} (stm);
-    \draw[flecha] (stm) -- node[above,font=\footnotesize]{relés CH1--CH4} (plc);
-    \draw[flecha] (plc) -- node[below,font=\footnotesize]{PC817 24 V} (stm);
-    \draw[flecha] (plc) -- node[above,font=\footnotesize]{FWD/REV/preset} (vfd);
-    \draw[flecha] (vfd) -- node[right,font=\footnotesize]{208--230 V 3$\sim$} (motor);
-    \draw[flecha] (stm) -- node[right,font=\footnotesize]{UART} (esp);
-    \draw[flecha] (stm) -- node[left,font=\footnotesize]{PWM} (servos);
+    \draw[flecha] (pc) -- node[etq,above=2pt]{USB/serie} (stm);
+    \draw[flecha] ([yshift=6pt]stm.east) -- node[etq,above=2pt]{relés CH1--CH4}
+      ([yshift=6pt]plc.west);
+    \draw[flecha] ([yshift=-6pt]plc.west) -- node[etq,below=2pt]{PC817 24 V}
+      ([yshift=-6pt]stm.east);
+    \draw[flecha] (plc) -- node[etq,above=2pt]{FWD/REV/preset} (vfd);
+    \draw[flecha] (vfd) -- node[etq,right=2pt]{208--230 V 3$\sim$} (motor);
+    \draw[flecha] (stm) -- node[etq,right=2pt]{UART} (esp);
+    \draw[flecha] (stm.south west) -- node[etq,left=2pt]{PWM} (servos.north east);
     \draw[flecha] (plc) -- (hmi);
-  \end{tikzpicture}
+  \end{tikzpicture}}
   \caption{Arquitectura general. La \texttt{pcb-interfaz} contiene al STM32,
   la ESP32-S3, los optoacopladores PC817 y la etapa de relés; el VFD y el
   motor quedan fuera, en el gabinete de potencia.}
@@ -222,11 +242,11 @@ sus límites de tensión y corriente parezcan ``estar en rango''.
 
 \subsection{Equipos principales}
 
-\begin{table}[H]
+\begin{table}[htbp]
   \centering\small
   \caption{Equipos principales del sistema y su estado de definición.}
   \label{tab:equipos}
-  \begin{tabular}{@{}p{2.6cm}p{8.6cm}p{2.6cm}@{}}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{8.7cm}>{\raggedright\arraybackslash}p{4.3cm}@{}}
     \toprule
     \textbf{Equipo} & \textbf{Dato} & \textbf{Estado} \\
     \midrule
@@ -235,15 +255,14 @@ sus límites de tensión y corriente parezcan ``estar en rango''.
     Motor & U.S.\ Motors/Emerson 0.50~hp, AC trifásico
             208/230/460~V, 1745~rpm, armazón 56C & \confirmado \\
     Accionamiento & VFD $\geq$ 0.50~hp fuera de la PCB, salida
-            \SIrange{208}{230}{\volt} trifásica & Arquitectura
-            \confirmado; modelo exacto \pendiente \\
+            \SIrange{208}{230}{\volt} trifásica & Arquitectura confirmada; modelo exacto pendiente \\
     Microcontrolador & STM32 Nucleo-F401RE en dos sockets hembra
             $2\times19$ (J17, J18) & \confirmado \\
     Pasarela & ESP32-S3-DevKitC-1 en socket hembra (U7), antena libre
             & \confirmado \\
     Servos & 2$\times$ MG995, compuerta y desviador, riel de
             \SI{6}{\volt} con capacidad total de \SI{10}{\ampere}
-            & Rol \confirmado; corriente de bloqueo \pendiente\ de medir \\
+            & Rol confirmado; corriente de bloqueo pendiente de medir \\
     Sensor de altura & Sharp GP2Y0A21YK0F alimentado en la PCB, salida
             directa a AI0 del PLC & \confirmado \\
     \bottomrule
@@ -569,9 +588,9 @@ indicación LED, más la reserva I2C. La Figura~\ref{fig:esquematico} muestra
 el esquemático completo en su estado final, con las variantes ya definidas
 (TVS P6KE30A y ferrita Laird).
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{esquematico-pcb-interfaz.png}
+  \includegraphics[width=0.96\textwidth]{esquematico-pcb-interfaz.png}
   \caption{Esquemático completo de \texttt{pcb-interfaz} (KiCad 10.0.8),
   exportado del proyecto final.}
   \label{fig:esquematico}
@@ -589,18 +608,18 @@ a petición del autor, un logotipo en serigrafía monocroma en
 \textit{lineart} de \SI{22}{\milli\meter}~$\times$~\SI{24.4}{\milli\meter},
 sin tapar pads, pistas ni textos.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.92\textwidth]{layout-pcb-interfaz.png}
+  \includegraphics[width=0.78\textwidth]{layout-pcb-interfaz.png}
   \caption{Layout Rev.~1.3: capa F.Cu y serigrafía superior
   (\SI{192}{\milli\meter}~$\times$~\SI{138}{\milli\meter}, dos capas,
   cobre de 1~oz).}
   \label{fig:layout}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.92\textwidth]{render-3d-pcb-interfaz.png}
+  \includegraphics[width=0.78\textwidth]{render-3d-pcb-interfaz.png}
   \caption{Render 3D de la tarjeta con modelos STEP oficiales de KiCad
   (sockets PinSocket, borneras tipo Phoenix MKDS como equivalente visual de
   las KF301-5.0 y axial para la ferrita FB1), sockets alineados con sus pads
@@ -873,21 +892,21 @@ arquitectura dentro del trabajo terminal; los hitos finales (captura del
 esquemático, confirmación del motor trifásico, layout, DRC, Gerbers, modelos
 3D y documentación) están fechados en el repositorio.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
   \resizebox{\textwidth}{!}{%
   \begin{ganttchart}[
       time slot format=isodate,
       time slot unit=day,
-      x unit=0.115cm,
-      y unit title=0.55cm,
-      y unit chart=0.62cm,
+      x unit=0.20cm,
+      y unit title=0.7cm,
+      y unit chart=0.85cm,
       title height=1,
-      bar height=0.55,
-      bar label font=\footnotesize,
-      title label font=\footnotesize,
-      group label font=\footnotesize\bfseries,
-      milestone label font=\footnotesize,
+      bar height=0.5,
+      bar label font=\small,
+      title label font=\small\bfseries,
+      group label font=\small\bfseries,
+      milestone label font=\small,
       bar/.append style={fill=blue!45},
       group/.append style={fill=gray!35},
       milestone/.append style={fill=red!70},
@@ -896,7 +915,8 @@ esquemático, confirmación del motor trifásico, layout, DRC, Gerbers, modelos
       today label=Hoy,
       today rule/.style={draw=red, dashed}
     ]{2026-09-23}{2026-12-09}
-    \gantttitlecalendar{month=name} \\
+    \gantttitle{septiembre}{8}\gantttitle{octubre}{31}%
+    \gantttitle{noviembre}{30}\gantttitle{diciembre}{9} \\
     \ganttgroup{Definición y arquitectura}{2026-09-23}{2026-11-15} \\
     \ganttbar{Contexto TT y requerimientos}{2026-09-23}{2026-10-18} \\
     \ganttbar{Arquitectura PLC + embebido}{2026-10-12}{2026-11-15} \\
