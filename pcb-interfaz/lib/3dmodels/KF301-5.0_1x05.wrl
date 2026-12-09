@@ -1,8 +1,0 @@
-#VRML V2.0 utf8
-# KF301-5.0 1x5 aproximacion visual: cuerpo 25x7.6x10mm
-Transform { translation 10.0 0 5 children [ Shape { appearance Appearance { material Material { diffuseColor 0.1 0.45 0.2 } } geometry Box { size 25 7.6 10 } } ] }
-Transform { translation 0 0 10.1 children [ Shape { appearance Appearance { material Material { diffuseColor 0.75 0.75 0.75 } } geometry Box { size 3 3 0.4 } } ] }
-Transform { translation 5 0 10.1 children [ Shape { appearance Appearance { material Material { diffuseColor 0.75 0.75 0.75 } } geometry Box { size 3 3 0.4 } } ] }
-Transform { translation 10 0 10.1 children [ Shape { appearance Appearance { material Material { diffuseColor 0.75 0.75 0.75 } } geometry Box { size 3 3 0.4 } } ] }
-Transform { translation 15 0 10.1 children [ Shape { appearance Appearance { material Material { diffuseColor 0.75 0.75 0.75 } } geometry Box { size 3 3 0.4 } } ] }
-Transform { translation 20 0 10.1 children [ Shape { appearance Appearance { material Material { diffuseColor 0.75 0.75 0.75 } } geometry Box { size 3 3 0.4 } } ] }
