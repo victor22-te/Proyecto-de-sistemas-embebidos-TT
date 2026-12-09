@@ -532,3 +532,12 @@ portafusible). Son aproximaciones visuales con las medidas ya definidas
 sockets ESP32 filas a 22.86 mm; FB1 cuerpo 8.89 × Ø3.51 mm), sin cambiar
 pads, redes, ruteo ni esquemático. DRC re-corrido: 0 violaciones,
 0 sin conectar. Los barrenos M3 (H1–H4) no llevan modelo, como es normal.
+
+## Modelos 3D reales (feat/modelos-3d-reales)
+
+Se reemplazaron los modelos paramétricos cuadrados por STEP de la librería oficial KiCad `kicad-packages3D` (GitLab, https://gitlab.com/kicad/libraries/kicad-packages3D), guardados en `pcb-interfaz/lib/3dmodels/`:
+- Sockets Nucleo CN7/CN10: `PinSocket_2x19_P2.54mm_Vertical.step`
+- Sockets ESP32-S3: dos `PinSocket_1x22_P2.54mm_Vertical.step` separados 22.86 mm
+- Borneras KF301-5.0: Phoenix `TerminalBlock_Phoenix_MKDS-1,5-2/3/5_1x02/03/05_P5.00mm_Horizontal.step` (equivalente visual paso 5.00 mm)
+- FB1 ferrita Laird 28L0138-40R-10 (8.89 × Ø3.51 mm): aproximación visual `L_Axial_L9.5mm_D4.0mm_P12.70mm_Horizontal_Fastron_SMCC.step`, mismo paso 12.70 mm; cuerpo ligeramente mayor, solo visual.
+Sin cambios de pads, redes, ruteo ni esquemático. DRC KiCad: 0 violaciones, 0 sin conectar.

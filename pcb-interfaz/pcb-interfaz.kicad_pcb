@@ -393,9 +393,9 @@
 			(uuid "f9a319d9-8948-4cb0-b8c2-800a189099b8")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/lib/3dmodels/KF301-5.0_1x02.wrl"
+		(model "${KIPRJMOD}/lib/3dmodels/TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal.step"
 		(offset (xyz 0 0 0))
-		(scale (xyz 0.3937 0.3937 0.3937))
+		(scale (xyz 1 1 1))
 		(rotate (xyz 0 0 0))
 	)
 )
@@ -562,9 +562,9 @@
 			(uuid "d1ffd710-0738-484c-baff-dabc44b2d794")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/lib/3dmodels/KF301-5.0_1x02.wrl"
+		(model "${KIPRJMOD}/lib/3dmodels/TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal.step"
 		(offset (xyz 0 0 0))
-		(scale (xyz 0.3937 0.3937 0.3937))
+		(scale (xyz 1 1 1))
 		(rotate (xyz 0 0 0))
 	)
 )
@@ -1113,9 +1113,9 @@
 			(uuid "05e1a411-f60e-4c64-b336-d7b5e2045ecf")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/lib/3dmodels/KF301-5.0_1x02.wrl"
+		(model "${KIPRJMOD}/lib/3dmodels/TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal.step"
 		(offset (xyz 0 0 0))
-		(scale (xyz 0.3937 0.3937 0.3937))
+		(scale (xyz 1 1 1))
 		(rotate (xyz 0 0 0))
 	)
 )
@@ -4168,9 +4168,9 @@
 			(uuid "3de051b4-3612-4637-87e0-582de2ca587c")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/lib/3dmodels/KF301-5.0_1x02.wrl"
+		(model "${KIPRJMOD}/lib/3dmodels/TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal.step"
 		(offset (xyz 0 0 0))
-		(scale (xyz 0.3937 0.3937 0.3937))
+		(scale (xyz 1 1 1))
 		(rotate (xyz 0 0 0))
 	)
 )
@@ -9300,9 +9300,9 @@
 			(uuid "0f35c9c2-e989-423b-9873-26416505ab23")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/lib/3dmodels/KF301-5.0_1x03.wrl"
+		(model "${KIPRJMOD}/lib/3dmodels/TerminalBlock_Phoenix_MKDS-1,5-3_1x03_P5.00mm_Horizontal.step"
 		(offset (xyz 0 0 0))
-		(scale (xyz 0.3937 0.3937 0.3937))
+		(scale (xyz 1 1 1))
 		(rotate (xyz 0 0 0))
 	)
 )
@@ -9490,9 +9490,9 @@
 			(uuid "1d3d8a9b-a602-4d67-bded-3d762add6c26")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/lib/3dmodels/KF301-5.0_1x03.wrl"
+		(model "${KIPRJMOD}/lib/3dmodels/TerminalBlock_Phoenix_MKDS-1,5-3_1x03_P5.00mm_Horizontal.step"
 		(offset (xyz 0 0 0))
-		(scale (xyz 0.3937 0.3937 0.3937))
+		(scale (xyz 1 1 1))
 		(rotate (xyz 0 0 0))
 	)
 )
@@ -11306,9 +11306,9 @@
 			(uuid "151b663d-057b-4fb0-8cd6-af5625d0f483")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/lib/3dmodels/Laird_28L0138-40R-10.wrl"
+		(model "${KIPRJMOD}/lib/3dmodels/L_Axial_L9.5mm_D4.0mm_P12.70mm_Horizontal_Fastron_SMCC.step"
 		(offset (xyz 0 0 0))
-		(scale (xyz 0.3937 0.3937 0.3937))
+		(scale (xyz 1 1 1))
 		(rotate (xyz 0 0 0))
 	)
 )
@@ -11496,9 +11496,9 @@
 			(uuid "e105890d-f0a1-49f9-9077-628b8e700c82")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/lib/3dmodels/KF301-5.0_1x03.wrl"
+		(model "${KIPRJMOD}/lib/3dmodels/TerminalBlock_Phoenix_MKDS-1,5-3_1x03_P5.00mm_Horizontal.step"
 		(offset (xyz 0 0 0))
-		(scale (xyz 0.3937 0.3937 0.3937))
+		(scale (xyz 1 1 1))
 		(rotate (xyz 0 0 0))
 	)
 )
@@ -13031,9 +13031,9 @@
 			(uuid "e8bf53cf-2e4b-46aa-b8d8-623d06916180")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/lib/3dmodels/KF301-5.0_1x02.wrl"
+		(model "${KIPRJMOD}/lib/3dmodels/TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal.step"
 		(offset (xyz 0 0 0))
-		(scale (xyz 0.3937 0.3937 0.3937))
+		(scale (xyz 1 1 1))
 		(rotate (xyz 0 0 0))
 	)
 )
@@ -16125,9 +16125,9 @@
 			(uuid "f6f4f66a-6113-4085-a21a-a683780bde6c")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/lib/3dmodels/KF301-5.0_1x02.wrl"
+		(model "${KIPRJMOD}/lib/3dmodels/TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal.step"
 		(offset (xyz 0 0 0))
-		(scale (xyz 0.3937 0.3937 0.3937))
+		(scale (xyz 1 1 1))
 		(rotate (xyz 0 0 0))
 	)
 )
@@ -16757,9 +16757,9 @@
 			(uuid "59c9179a-117a-44fb-b8d1-72e0eedfb47a")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/lib/3dmodels/ST_Morpho_Socket_2x19.wrl"
+		(model "${KIPRJMOD}/lib/3dmodels/PinSocket_2x19_P2.54mm_Vertical.step"
 		(offset (xyz 0 0 0))
-		(scale (xyz 0.3937 0.3937 0.3937))
+		(scale (xyz 1 1 1))
 		(rotate (xyz 0 0 0))
 	)
 )
@@ -17240,9 +17240,9 @@
 			(uuid "187d39aa-9d8c-4843-92f6-a5c327c55797")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/lib/3dmodels/ST_Morpho_Socket_2x19.wrl"
+		(model "${KIPRJMOD}/lib/3dmodels/PinSocket_2x19_P2.54mm_Vertical.step"
 		(offset (xyz 0 0 0))
-		(scale (xyz 0.3937 0.3937 0.3937))
+		(scale (xyz 1 1 1))
 		(rotate (xyz 0 0 0))
 	)
 )
@@ -17472,9 +17472,9 @@
 			(uuid "4fe464fb-3965-4a21-9797-2a120814b364")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/lib/3dmodels/KF301-5.0_1x05.wrl"
+		(model "${KIPRJMOD}/lib/3dmodels/TerminalBlock_Phoenix_MKDS-1,5-5_1x05_P5.00mm_Horizontal.step"
 		(offset (xyz 0 0 0))
-		(scale (xyz 0.3937 0.3937 0.3937))
+		(scale (xyz 1 1 1))
 		(rotate (xyz 0 0 0))
 	)
 )
@@ -17897,9 +17897,9 @@
 			(uuid "4a8c58ec-e4e4-4d9f-a4a8-cd5b7016df2f")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/lib/3dmodels/KF301-5.0_1x02.wrl"
+		(model "${KIPRJMOD}/lib/3dmodels/TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal.step"
 		(offset (xyz 0 0 0))
-		(scale (xyz 0.3937 0.3937 0.3937))
+		(scale (xyz 1 1 1))
 		(rotate (xyz 0 0 0))
 	)
 )
@@ -18429,9 +18429,9 @@
 			(uuid "d161e251-ba8d-4ba6-a5c4-10bb5de3277b")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/lib/3dmodels/KF301-5.0_1x02.wrl"
+		(model "${KIPRJMOD}/lib/3dmodels/TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal.step"
 		(offset (xyz 0 0 0))
-		(scale (xyz 0.3937 0.3937 0.3937))
+		(scale (xyz 1 1 1))
 		(rotate (xyz 0 0 0))
 	)
 )
@@ -19168,9 +19168,14 @@
 			(uuid "5fb76ea3-a63a-4958-a5d0-c94478cf9877")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/lib/3dmodels/ESP32-S3_Sockets_2x22.wrl"
+		(model "${KIPRJMOD}/lib/3dmodels/PinSocket_1x22_P2.54mm_Vertical.step"
 		(offset (xyz 0 0 0))
-		(scale (xyz 0.3937 0.3937 0.3937))
+		(scale (xyz 1 1 1))
+		(rotate (xyz 0 0 0))
+	)
+	(model "${KIPRJMOD}/lib/3dmodels/PinSocket_1x22_P2.54mm_Vertical.step"
+		(offset (xyz 22.86 0 0))
+		(scale (xyz 1 1 1))
 		(rotate (xyz 0 0 0))
 	)
 )
@@ -19337,9 +19342,9 @@
 			(uuid "c0ced9f8-55d3-4444-b006-e65f68fa560f")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/lib/3dmodels/KF301-5.0_1x02.wrl"
+		(model "${KIPRJMOD}/lib/3dmodels/TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal.step"
 		(offset (xyz 0 0 0))
-		(scale (xyz 0.3937 0.3937 0.3937))
+		(scale (xyz 1 1 1))
 		(rotate (xyz 0 0 0))
 	)
 )
@@ -21119,9 +21124,9 @@
 			(uuid "3f45fc6a-cbb8-433f-a1e7-ea3d578f50df")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/lib/3dmodels/KF301-5.0_1x02.wrl"
+		(model "${KIPRJMOD}/lib/3dmodels/TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal.step"
 		(offset (xyz 0 0 0))
-		(scale (xyz 0.3937 0.3937 0.3937))
+		(scale (xyz 1 1 1))
 		(rotate (xyz 0 0 0))
 	)
 )
@@ -22149,9 +22154,9 @@
 			(uuid "b5e221ea-0c2e-4178-8eeb-3494d03921a6")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/lib/3dmodels/KF301-5.0_1x02.wrl"
+		(model "${KIPRJMOD}/lib/3dmodels/TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal.step"
 		(offset (xyz 0 0 0))
-		(scale (xyz 0.3937 0.3937 0.3937))
+		(scale (xyz 1 1 1))
 		(rotate (xyz 0 0 0))
 	)
 )
