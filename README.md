@@ -495,6 +495,21 @@ de GND (solo se unen fuera de la PCB según arnés). Ruteo con Freerouting
 Imagen: `Documentacion PCB/capturas/pcb_layout.png`. Antes de fabricar:
 cotejar físicamente las variantes compradas.
 
+### Capas de cobre y vías (cómo leer el visor 3D)
+
+La placa tiene **2 capas de cobre**: **F.Cu** es la capa de arriba, donde
+van los componentes, y **B.Cu** es la capa de abajo, donde quedó el
+**plano GND** (una lámina grande de cobre de tierra; el vertido +3V3 del
+AMS1117 va en F.Cu). Una pista puede cambiar de capa mediante una **vía**:
+un barreno metalizado que conecta F.Cu con B.Cu. Así una pista baja por una
+vía, cruza por debajo de otra pista sin tocarla y sube por otra vía, como
+un puente entre pisos; el puntito donde una pista "termina" en el visor es
+esa vía. En el **visor 3D de KiCad** las pistas de B.Cu se dibujan
+semitransparentes a través de la placa, por lo que parecen estar "volando"
+o flotando sobre la superficie: en realidad van por la cara de abajo. Para
+ver cada capa por separado, en el panel de apariencia del visor se apaga el
+ojo de B.Cu o el de F.Cu.
+
 ### Cálculo de ancho de pista y espaciado (evidencia)
 
 Normativa aplicada de verdad: **IPC-2221 §6.2** (ancho por corriente,
