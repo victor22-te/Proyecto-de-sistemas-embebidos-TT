@@ -5,14 +5,31 @@ terminal **“Prototipo de sistema didáctico de banda transportadora para
 enseñanza y capacitación en automatización industrial mediante PLC”**
 (IPN-UPIIH).
 
-> **Estado al 8 de diciembre de 2026: revisión 1.1 — Esquemático capturado y
-> verificado en ERC (`0` errores, `1` warning esperado `SHARP_AI0`); motor
-> trifásico + VFD confirmados; layout y Gerbers BLOQUEADOS hasta validar
-> footprints provisionales con calibrador y hardware real.**
+> **Estado actual del repositorio: revisión 1.3 — Esquemático verificado en
+> ERC (`0` errores, `1` warning esperado `SHARP_AI0`), layout completo de
+> `192 × 138 mm` en 2 capas, DRC con `0` violaciones y `0` pads sin conectar,
+> Gerbers, BOM y documentación incluidos. Antes de fabricar se deben cotejar
+> físicamente los componentes comprados contra los footprints definidos.**
 >
 > Este README es la especificación viva de trabajo de la PCB y de su arnés
-> externo hacia el gabinete del PLC y del variador de frecuencia (VFD). No
-> autoriza mandar a fabricar la placa todavía.
+> externo hacia el gabinete del PLC y del variador de frecuencia (VFD).
+
+## Vista del diseño
+
+| Layout de la PCB | Vista 3D con modelos |
+|---|---|
+| ![Layout de la PCB de interfaz](Documentacion%20PCB/capturas/pcb_layout.png) | ![Vista 3D de la PCB de interfaz](Documentacion%20PCB/capturas/pcb_3d_modelos.png) |
+| Ruteo y colocación de componentes en KiCad. | Modelos 3D para verificar encajes, conectores y altura de componentes. |
+
+### Esquemático completo
+
+![Esquemático completo de la PCB de interfaz](Documentacion%20PCB/capturas/esquematico_completo_rev1.png)
+
+El PDF del esquemático está en
+[`Documentacion PCB/pcb-interfaz_esquematico_rev1.pdf`](Documentacion%20PCB/pcb-interfaz_esquematico_rev1.pdf),
+la lista de materiales en
+[`Documentacion PCB/BOM_preliminar_pcb-interfaz.csv`](Documentacion%20PCB/BOM_preliminar_pcb-interfaz.csv)
+y los archivos de fabricación en [`gerbers/`](gerbers/).
 >
 > Cada dato está marcado como **CONFIRMADO**, **PROVISIONAL** o **PENDIENTE**.
 > Lo marcado como provisional o pendiente no está congelado para fabricación
