@@ -13,6 +13,10 @@ enseñanza y capacitación en automatización industrial mediante PLC”**
 >
 > Este README es la especificación viva de trabajo de la PCB y de su arnés
 > externo hacia el gabinete del PLC y del variador de frecuencia (VFD).
+>
+> Cada dato está marcado como **CONFIRMADO**, **PROVISIONAL** o **PENDIENTE**.
+> Lo marcado como provisional o pendiente no está congelado para fabricación
+> hasta verificarse físicamente contra los componentes comprados.
 
 ## Vista del diseño
 
@@ -30,10 +34,6 @@ El PDF del esquemático está en
 la lista de materiales en
 [`Documentacion PCB/BOM_preliminar_pcb-interfaz.csv`](Documentacion%20PCB/BOM_preliminar_pcb-interfaz.csv)
 y los archivos de fabricación en [`gerbers/`](gerbers/).
->
-> Cada dato está marcado como **CONFIRMADO**, **PROVISIONAL** o **PENDIENTE**.
-> Lo marcado como provisional o pendiente no está congelado para fabricación
-> hasta verificarse físicamente contra los componentes comprados.
 
 ## Cambio principal de la revisión 1.1 (Motor trifásico + VFD confirmados)
 
