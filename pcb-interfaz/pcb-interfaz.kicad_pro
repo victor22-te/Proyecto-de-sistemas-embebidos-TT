@@ -635,53 +635,7 @@
       "version": 5
     },
     "net_colors": {},
-    "netclass_assignments": {
-      "/+24V_POL": [
-        "PWR24"
-      ],
-      "/+24V_PROT": [
-        "PWR24"
-      ],
-      "/+24V_RAW": [
-        "PWR24"
-      ],
-      "/+3V3": [
-        "PWR3V3"
-      ],
-      "/+5V": [
-        "PWR5"
-      ],
-      "/+6V_SERVO1": [
-        "SERVO"
-      ],
-      "/+6V_SERVO2": [
-        "SERVO"
-      ],
-      "/ESP_3V3": [
-        "PWR3V3"
-      ],
-      "/GND": [
-        "GNDC"
-      ],
-      "/GND_PLC": [
-        "PLC24"
-      ],
-      "/IN_24V_Q0_1": [
-        "PLC24"
-      ],
-      "/IN_24V_Q0_7": [
-        "PLC24"
-      ],
-      "/IN_24V_Q1_0": [
-        "PLC24"
-      ],
-      "/IN_24V_Q1_1": [
-        "PLC24"
-      ],
-      "Net-(J1-Pin_2)": [
-        "PLC24"
-      ]
-    },
+    "netclass_assignments": {},
     "netclass_patterns": []
   },
   "pcbnew": {

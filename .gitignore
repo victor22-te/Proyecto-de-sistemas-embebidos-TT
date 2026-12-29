@@ -1,6 +1,7 @@
 # KiCad
 pcb-interfaz/.history/
 pcb-interfaz/*.kicad_prl
+*.lck
 
 # Archivos temporales
 **/.DS_Store
